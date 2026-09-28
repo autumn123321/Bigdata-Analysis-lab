@@ -15,6 +15,7 @@ ROOT=Path(__file__).resolve().parents[1]
 RUNS=ROOT/'runtime'/'runs'
 RUNS.mkdir(parents=True,exist_ok=True)
 LOCK=threading.Lock()
+CANCELLED=set()
 
 def dump(path,data):
     path=Path(path)
@@ -40,12 +41,43 @@ def update(folder,**values):
     s.update(values,updated_at=now())
     dump(p,s)
 
+def cancel(task_id=None):
+    """Mark queued/running tasks cancelled and best-effort kill YARN apps."""
+    with LOCK:
+        if task_id:
+            targets=[task_id]
+        else:
+            targets=[s['task_id'] for s in tasks() if s['state'] in ('queued','running')]
+        cancelled=[]
+        for tid in targets:
+            try: s=status(tid)
+            except (ValueError,FileNotFoundError): continue
+            if s['state'] not in ('queued','running','cancelled'): continue
+            CANCELLED.add(tid)
+            update(run_path(tid),state='cancelled',stage='已暂停',error='用户已暂停任务。可重新发起；原日志保留。')
+            cancelled.append(tid)
+    killed=[]
+    for tid in cancelled:
+        log=run_path(tid)/'hadoop.log'
+        if not log.exists(): continue
+        apps=list(dict.fromkeys(re.findall(r'application_\d+_\d+',log.read_text(encoding='utf-8',errors='replace'))))
+        for app in apps:
+            try:
+                subprocess.run(['yarn','application','-kill',app],capture_output=True,timeout=30,check=False)
+                killed.append(app)
+            except Exception: pass
+    return {'cancelled':cancelled,'killed_applications':killed}
+
+class CancelledError(RuntimeError):
+    pass
+
 def launch(request='default',background=True):
     with LOCK:
         active=[s for s in tasks() if s['state'] in ('queued','running')]
         if active: return active[0]
         task_id=datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%S')+'-'+uuid.uuid4().hex[:8]
         folder=run_path(task_id); folder.mkdir()
+        CANCELLED.discard(task_id)
         update(folder,task_id=task_id,state='queued',stage='等待 Hadoop',progress=0,request=request,created_at=now())
     if background: threading.Thread(target=execute,args=(task_id,),daemon=True).start()
     else: execute(task_id)
@@ -61,10 +93,25 @@ def execute(task_id):
     hbase='/lab2/'+task_id
     jobs=[]
     log=open(folder/'hadoop.log','a',encoding='utf-8')
+    def ensure_running():
+        if task_id in CANCELLED: raise CancelledError('用户已暂停任务')
     def command(args,output=None,timeout=1800):
+        ensure_running()
         log.write('\nCOMMAND '+json.dumps(args)+'\n'); log.flush()
-        subprocess.run(args,stdout=output if output else log,stderr=log,check=True,timeout=timeout)
+        proc=subprocess.Popen(args,stdout=output if output else log,stderr=log)
+        deadline=datetime.datetime.now(datetime.timezone.utc).timestamp()+timeout
+        while proc.poll() is None:
+            if task_id in CANCELLED:
+                proc.terminate()
+                try: proc.wait(timeout=10)
+                except subprocess.TimeoutExpired: proc.kill()
+                raise CancelledError('用户已暂停任务')
+            if datetime.datetime.now(datetime.timezone.utc).timestamp()>deadline:
+                proc.kill(); raise subprocess.TimeoutExpired(args,timeout)
+            threading.Event().wait(0.5)
+        if proc.returncode: raise subprocess.CalledProcessError(proc.returncode,args)
     def job(name,inputs,mode,refs=None):
+        ensure_running()
         stage={'before-dims':('清洗前：检查用户与电影',15),'before-ratings':('清洗前：检查评分与关联、执行清洗',30),
                'before-score':('汇总清洗前五维评分',45),'after-dims':('清洗后：复查用户与电影',55),
                'after-ratings':('清洗后：复查评分与关联',70),'after-score':('汇总清洗后五维评分',85)}[name]
@@ -111,6 +158,7 @@ def execute(task_id):
             for f in handles.values(): f.close()
         return refs,examples
     try:
+        ensure_running()
         update(folder,state='running',stage='核验数据与登记版本',progress=5)
         home=os.environ.get('HADOOP_HOME','/opt/hadoop')
         streaming=glob.glob(home+'/share/hadoop/tools/lib/hadoop-streaming-*.jar')[0]
@@ -189,9 +237,15 @@ def execute(task_id):
         applications=list(dict.fromkeys(re.findall(r'application_\d+_\d+',text)))
         dump(folder/'execution.json',{'engine':'Hadoop Streaming on YARN','application_ids':applications,'jobs':jobs})
         update(folder,state='completed',stage='完成',progress=100,raw_version=version,clean_version=manifest['clean_version'],application_ids=applications)
+    except CancelledError as error:
+        update(folder,state='cancelled',stage='已暂停',error=str(error))
     except Exception as error:
-        update(folder,state='failed',error=str(error),stage='执行失败；请查看 Hadoop 日志')
+        if task_id in CANCELLED:
+            update(folder,state='cancelled',stage='已暂停',error='用户已暂停任务。可重新发起；原日志保留。')
+        else:
+            update(folder,state='failed',error=str(error),stage='执行失败；请查看 Hadoop 日志')
     finally:
+        CANCELLED.discard(task_id)
         log.close()
 
 if __name__=='__main__':

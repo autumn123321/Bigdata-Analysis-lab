@@ -62,6 +62,13 @@ class Handler(BaseHTTPRequestHandler):
             if length>32000: return self.json({'error':'请求过长'},413)
             data=json.loads(self.rfile.read(length))
             if self.path=='/api/run': return self.json(pipeline.launch('Direct integration tool invocation'))
+            if self.path=='/api/cancel':
+                agent.CHAT_CANCEL.set()
+                tid=data.get('task_id') or None
+                if tid is not None and tid!='':
+                    if not re.fullmatch(r'[0-9]{8}T[0-9]{6}-[a-f0-9]{8}',str(tid)): raise ValueError('Invalid task ID')
+                result=pipeline.cancel(tid)
+                return self.json({'ok':True,'chat_cancel':True,**result})
             if self.path!='/api/chat': return self.json({'error':'Not found'},404)
             request=data.get('message','').strip()
             if not request or len(request)>4000: raise ValueError('请输入 1～4000 字符的请求')
@@ -76,6 +83,8 @@ class Handler(BaseHTTPRequestHandler):
                 pipeline.dump(p,{'messages':result['messages'],'trace':history['trace']+result['trace']})
                 return self.json({'reply':result['reply'],'session_id':session,'task_id':result['task_id'],
                                   'tools':[x['tool'] for x in result['trace']]})
+            except agent.ChatCancelled as e:
+                return self.json({'reply':str(e),'session_id':session,'task_id':data.get('task_id'),'tools':[],'cancelled':True})
             finally: CHAT_LOCK.release()
         except Exception as e: self.json({'error':str(e)},503)
 
