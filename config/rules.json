@@ -1,0 +1,14 @@
+{
+  "version": "ml1m-conservative-v1",
+  "score_version": "five-dim-v1",
+  "timestamp_min": 946684800,
+  "timestamp_max": 1046476799,
+  "reference_time": 1046476799,
+  "freshness_days": 365,
+  "T1": 978307199,
+  "T2": 993945599,
+  "split_policy": "fixed-calendar-UTC; train <= T1; validation T1 < t <= T2; test t > T2",
+  "genres": ["Action", "Adventure", "Animation", "Children's", "Comedy", "Crime", "Documentary", "Drama", "Fantasy", "Film-Noir", "Horror", "Musical", "Mystery", "Romance", "Sci-Fi", "Thriller", "War", "Western"],
+  "ages": [1, 18, 25, 35, 45, 50, 56],
+  "notes": "Accurate is domain-validity proxy, not verified truth. Up-to-date is rating recency relative to historical release, not present-day usefulness. Old valid ratings are retained. No composite score."
+}

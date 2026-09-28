@@ -1,0 +1,37 @@
+name: lab2-movielens
+services:
+  lab:
+    image: lab2-movielens:1
+    build: .
+    hostname: lab
+    init: true
+    ports:
+      - "127.0.0.1:8765:8765"
+      - "127.0.0.1:9870:9870"
+      - "127.0.0.1:8088:8088"
+    environment:
+      PYTHONUNBUFFERED: "1"
+      PYTHONDONTWRITEBYTECODE: "1"
+    volumes:
+      - ./ml-1m/ml-1m:/data/raw:ro
+      - ./runtime:/workspace/runtime
+      - ./app:/workspace/app:ro
+      - ./hadoop:/workspace/hadoop:ro
+      - ./config:/workspace/config:ro
+      - ./.env:/workspace/.env:ro
+      - hdfs:/hadoop-data
+    mem_limit: 5g
+    cpus: 4
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8765/api/health', timeout=3)"]
+      interval: 20s
+      timeout: 5s
+      retries: 6
+      start_period: 90s
+volumes:
+  hdfs:
