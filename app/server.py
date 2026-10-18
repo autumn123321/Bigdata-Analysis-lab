@@ -3,12 +3,18 @@ import json
 import mimetypes
 from pathlib import Path
 import re
+import sys
 import threading
 import uuid
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 from urllib.parse import urlparse,parse_qs
+
+# ensure app/ is on path for ml package when launched as python app/server.py
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
 import agent
 import pipeline
+from ml import registry as analysis
 
 SESSIONS=pipeline.ROOT/'runtime/sessions'; SESSIONS.mkdir(exist_ok=True)
 CHAT_LOCK=threading.Lock()
@@ -24,14 +30,37 @@ class Handler(BaseHTTPRequestHandler):
             parsed=urlparse(self.path); path=parsed.path; query=parse_qs(parsed.query)
             if path=='/api/health':
                 cfg=agent.settings()
+                a=analysis.analysis_status()
                 return self.json({'service':'ready','model_configured':all(cfg.values()),'model':cfg['LLM_MODEL'],
-                                  'engine':'Hadoop Streaming / YARN','rules':json.loads((pipeline.ROOT/'config/rules.json').read_text())})
+                                  'engine':'Hadoop Streaming / YARN + sklearn analysis',
+                                  'analysis':a,
+                                  'rules':json.loads((pipeline.ROOT/'config/rules.json').read_text())})
             if path=='/api/tasks': return self.json(pipeline.tasks())
             if path=='/api/task': return self.json(pipeline.status(query['id'][0]))
             if path=='/api/report':
                 p=pipeline.run_path(query['id'][0])/'report.json'
                 if not p.exists(): return self.json({'error':'报告尚未生成'},409)
                 return self.json(json.loads(p.read_text(encoding='utf-8')))
+            if path=='/api/analysis/status':
+                return self.json(analysis.analysis_status())
+            if path=='/api/analysis/report':
+                r=analysis.get_report()
+                if r.get('state')=='unavailable': return self.json(r,409)
+                return self.json(r)
+            if path=='/api/analysis/classify':
+                uid=int(query['user_id'][0]); mid=int(query['movie_id'][0])
+                algo=query.get('algo',[None])[0]
+                ts=query.get('timestamp',[None])[0]
+                ts=int(ts) if ts not in (None,'') else None
+                return self.json(analysis.classify_predict(uid,mid,algo=algo,timestamp=ts))
+            if path=='/api/analysis/cluster':
+                uid=query.get('user_id',[None])[0]
+                algo=query.get('algo',[None])[0]
+                return self.json(analysis.cluster_lookup(user_id=int(uid) if uid else None, algo=algo))
+            if path=='/api/analysis/reduce':
+                algo=query.get('algo',[None])[0]
+                limit=int(query.get('limit',['80'])[0])
+                return self.json(analysis.reduce_lookup(algo=algo, limit=limit))
             if path=='/api/download':
                 name=query['file'][0]
                 allowed={'report.json','report.md','manifest.json','execution.json','events.jsonl','hadoop.log','jobs.json','rules.json',
@@ -47,6 +76,19 @@ class Handler(BaseHTTPRequestHandler):
                         if not chunk: break
                         self.wfile.write(chunk)
                 return
+            if path=='/api/analysis/download':
+                name=query.get('file',['report.json'])[0]
+                allowed={'report.json','features.joblib','profiles.joblib',
+                         'clf_decision_tree.joblib','clf_logistic_regression.joblib',
+                         'clu_kmeans_labels.json','clu_agglomerative_labels.json',
+                         'red_pca_coords.json','red_truncated_svd_coords.json'}
+                if name not in allowed: return self.json({'error':'不允许下载此文件'},400)
+                p=analysis.analysis_dir()/name
+                if not p.is_file(): return self.json({'error':'文件尚未生成'},404)
+                self.send_response(200); self.send_header('Content-Type','application/octet-stream')
+                self.send_header('Content-Disposition','attachment; filename="'+p.name+'"'); self.end_headers()
+                self.wfile.write(p.read_bytes())
+                return
             if path not in ('/','/index.html','/style.css','/ui.js'): return self.json({'error':'Not found'},404)
             p=Path(__file__).parent/('index.html' if path=='/' else path[1:])
             self.send_response(200); self.send_header('Content-Type',(mimetypes.guess_type(str(p))[0] or 'text/plain')+'; charset=utf-8')
@@ -59,9 +101,12 @@ class Handler(BaseHTTPRequestHandler):
             return self.json({'error':'Cross-origin requests are not permitted'},403)
         try:
             length=int(self.headers.get('Content-Length','0'))
-            if length>32000: return self.json({'error':'请求过长'},413)
-            data=json.loads(self.rfile.read(length))
+            if length>64000: return self.json({'error':'请求过长'},413)
+            data=json.loads(self.rfile.read(length) or b'{}')
             if self.path=='/api/run': return self.json(pipeline.launch('Direct integration tool invocation'))
+            if self.path=='/api/analysis/train':
+                return self.json(agent.dispatch('train_analysis',{
+                    'clean_task_id':data.get('clean_task_id')}, 'api-train'))
             if self.path=='/api/cancel':
                 agent.CHAT_CANCEL.set()
                 tid=data.get('task_id') or None
@@ -79,7 +124,6 @@ class Handler(BaseHTTPRequestHandler):
                 p=SESSIONS/(session+'.json')
                 history=json.loads(p.read_text(encoding='utf-8')) if p.exists() else {'messages':[],'trace':[]}
                 result=agent.chat(history['messages'],request,data.get('task_id'))
-                # Keep complete tool-call turns. Bound session size by starting a new session in UI.
                 pipeline.dump(p,{'messages':result['messages'],'trace':history['trace']+result['trace']})
                 return self.json({'reply':result['reply'],'session_id':session,'task_id':result['task_id'],
                                   'tools':[x['tool'] for x in result['trace']]})

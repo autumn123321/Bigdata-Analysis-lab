@@ -18,6 +18,7 @@ services:
       - ./app:/workspace/app:ro
       - ./hadoop:/workspace/hadoop:ro
       - ./config:/workspace/config:ro
+      - ./scripts:/workspace/scripts:ro
       - ./.env:/workspace/.env:ro
       - hdfs:/hadoop-data
     mem_limit: 5g

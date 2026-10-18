@@ -1,6 +1,8 @@
-# MovieLens 1M 数据治理 Agent · 迭代一
+# MovieLens 1M 治理与分析 Agent · 迭代一 / 迭代二
 
-本系统使用 **HDFS + YARN + Hadoop Streaming** 真实执行 MovieLens 三表检查、清洗和清洗前后五维评分。Python 标准库实现后端与模型工具循环，HTML/CSS/JavaScript 实现前端。无需在 Windows 安装 Hadoop、Java 或 Python 依赖。
+本系统使用 **HDFS + YARN + Hadoop Streaming** 真实执行 MovieLens 三表检查、清洗和清洗前后五维评分；迭代二在清洗快照与 `T1/T2` 之上增加 **分类 / 聚类 / 降维**（各两种算法），封装为 Agent 可独立调用的工具。前端为 HTML/CSS/JavaScript。分析训练依赖本机或容器内的 `numpy` / `scikit-learn` / `joblib`。
+
+详细算法与接口见 [docs/迭代二说明.md](docs/迭代二说明.md)。
 
 ## 启动与使用
 
@@ -34,6 +36,18 @@ docker compose ps
 > 请使用默认规则清洗 MovieLens 1M，评估清洗前后的五维质量，并说明处理了什么、还有什么无法验证。
 
 6. Agent 调用工具启动完整任务，页面自动刷新状态。完成后展示报告，并自动请求 Agent 解读。可以继续追问“为什么时效性没有提高？”“有哪些异常记录？”等。
+
+7. **迭代二分析（需已有清洗完成任务）：**
+
+```powershell
+python scripts/train_analysis.py
+```
+
+或在网页点击「训练/重训」，或对 Agent 说「请训练分类、聚类和降维模型」。训练产物在 `runtime/analysis/current/`。随后可请求例如：
+
+> 用两种分类算法预测用户 32 对电影 1193 是否高分，并对照验证集指标。
+
+仅验证分析 API、不启 Hadoop 时，也可本机直接运行：`python app/server.py`（需已安装 sklearn）。
 
 网页关闭不会终止已启动的 Hadoop 流程。刷新网页可以在任务列表中查看结果。模型未配置时会明确报错，不用固定回复模拟 Agent。
 
