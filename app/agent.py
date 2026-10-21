@@ -55,10 +55,17 @@ TOOLS=[
           'user_ids':{'type':'array','items':{'type':'integer'},'description':'可选，最多 50 个用户'}},
          []),
     tool('reduce_users',
-         '用户画像降维坐标、信息保留与压缩前后聚类对照。未指定算法时 PCA 与 TruncatedSVD 对照。',
+         '用户画像降维坐标、信息保留与压缩前后聚类对照。未指定算法时 PCA 与 TruncatedSVD 对照。'
+         '可指定目标维数 n_components 或信息保留阈值 variance_threshold（二选一，同时给定时以阈值为准），'
+         '以及对照聚类 cluster_algo 与 n_clusters；指定任一参数则按需重算，未指定则使用登记结果（8 维 + KMeans k=6）。',
          {**ALGO_RED,
           'user_ids':{'type':'array','items':{'type':'integer'},'description':'可选用户集合；默认抽样'},
-          'limit':{'type':'integer','description':'默认抽样上限，默认 80'}},
+          'limit':{'type':'integer','description':'默认抽样上限，默认 80'},
+          'n_components':{'type':'integer','description':'可选，目标维数 2~23'},
+          'variance_threshold':{'type':'number','description':'可选，信息保留阈值 (0,1)，如 0.9'},
+          'cluster_algo':{'type':'string','enum':['kmeans','agglomerative'],
+                          'description':'可选，对照聚类算法，默认 kmeans'},
+          'n_clusters':{'type':'integer','description':'可选，对照聚类簇数 2~12，默认 6'}},
          []),
 ]
 
@@ -72,7 +79,7 @@ SYSTEM='''你是 MovieLens 数据治理与分析 Agent。用中文回答。
 【迭代二·分析】
 分类：预测评分是否 ≥4。算法 decision_tree / logistic_regression；用户未指定算法时调用 classify_high_rating 且不传 algo，以获得对照。
 聚类：kmeans / agglomerative；未指定则对照。
-降维：pca / truncated_svd；未指定则对照，并说明信息保留与聚类对照指标。
+降维：pca / truncated_svd；未指定则对照，并说明信息保留与聚类对照指标。用户可指定目标维数、信息保留阈值或对照聚类算法与簇数；未指定时使用登记结果（8 维 + KMeans k=6）。
 若分析未训练，先说明并询问是否 train_analysis；不要编造指标。
 未知 UserID/MovieID、历史不足、模型缺失时如实返回工具中的 unavailable 原因。
 
@@ -135,7 +142,9 @@ def dispatch(name,args,request):
             user_id=args.get('user_id'), algo=args.get('algo'), user_ids=args.get('user_ids'))
     if name=='reduce_users':
         return analysis.reduce_lookup(
-            user_ids=args.get('user_ids'), algo=args.get('algo'), limit=args.get('limit') or 80)
+            user_ids=args.get('user_ids'), algo=args.get('algo'), limit=args.get('limit') or 80,
+            n_components=args.get('n_components'), variance_threshold=args.get('variance_threshold'),
+            cluster_algo=args.get('cluster_algo'), n_clusters=args.get('n_clusters'))
     task_id=args['task_id']
     if name=='get_task': return pipeline.status(task_id)
     if name=='get_report':

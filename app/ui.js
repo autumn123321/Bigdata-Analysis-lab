@@ -1,9 +1,14 @@
 const $=id=>document.getElementById(id);
 let current='',session=localStorage.getItem('ml1m-session')||'',rendered='',busy=false,taskActive=false,completionAsked=new Set(),chatAbort=null;
+let analysisVersion='',analysisLimitations=[],lastClf=null,lastClu=null,lastRed=null;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const names={Accurate:'准确性',Complete:'完整性',Unique:'唯一性','Up-to-date':'时效性',Consistent:'一致性'};
 const labels={users:'用户表',movies:'电影表',ratings:'评分表'};
 const fmt=n=>n==null?'无法评价':Number(n).toLocaleString('zh-CN',{maximumFractionDigits:4});
+const chip=(label,value)=>`<span class="meta-chip"><b>${esc(label)}</b><span>${value}</span></span>`;
+const day=v=>v==null?'—':new Date(v*1000).toLocaleDateString('zh-CN');
+const timeMode={train_period_aggregate:'训练期聚合'};
+const versionChips=(r,extra='')=>`<div class="meta-row">${chip('分析版本','<code>'+esc(r.analysis_version)+'</code>')}${chip('清洗版本','<code>'+esc(r.clean_version)+'</code>')}${extra}</div>`;
 async function api(url,body,signal){
   const r=await fetch(url,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal}:{signal});
   const data=await r.json();if(!r.ok)throw Error(data.error||data.reason||r.status);return data
@@ -73,12 +78,57 @@ function scatterSVG(points,title){
   }).join('');
   return `<div class="viz"><div class="viz-title">${esc(title)}</div><svg viewBox="0 0 ${w} ${h}" width="100%" height="${h}">${dots}</svg></div>`;
 }
+function switchView(name){
+  document.querySelectorAll('[data-view]').forEach(s=>{s.hidden=s.dataset.view!==name});
+  $('tab-clean').classList.toggle('active',name==='clean');
+  $('tab-analysis').classList.toggle('active',name==='analysis');
+}
+function downloadJSON(obj,name){
+  if(!obj){bubble('暂无可下载结果，请先执行对应查询。');return}
+  const blob=new Blob([JSON.stringify(obj,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();URL.revokeObjectURL(a.href);
+}
+function limitsHTML(){
+  return analysisLimitations.length?`<details><summary>适用限制（${analysisLimitations.length} 条）</summary><ul>${analysisLimitations.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul></details>`:'';
+}
+function renderAnalysisOverview(r){
+  const el=$('analysis-overview');el.className='';
+  const cls=Object.values(r.classification||{}).map(c=>`<tr><td>${esc(c.display_name)}</td><td>${fmt(c.threshold)}</td><td>${fmt(c.metrics_validation?.f1)}</td><td>${fmt(c.metrics_validation?.pr_auc)}</td><td>${fmt(c.metrics_test?.f1)}</td><td>${fmt(c.metrics_test?.pr_auc)}</td><td><code>${esc(c.model_version)}</code></td></tr>`).join('');
+  const clu=Object.values(r.clustering||{}).map(c=>`<tr><td>${esc(c.display_name)}</td><td>${fmt(c.metrics?.n_clusters)}</td><td>${fmt(c.metrics?.silhouette)}</td><td>${fmt(c.metrics?.davies_bouldin)}</td><td>${fmt(c.metrics?.calinski_harabasz)}</td><td>${fmt(c.train_seconds)}s</td><td><code>${esc(c.model_version)}</code></td></tr>`).join('');
+  const red=Object.values(r.reduction||{}).map(c=>{const cc=c.cluster_compare||{};return `<tr><td>${esc(c.display_name)}</td><td>${c.original_dims} → ${c.reduced_dims}</td><td>${fmt(c.cumulative_variance)}</td><td>${fmt(cc.label_agreement)}</td><td>${fmt(cc.metrics_original?.silhouette)} → ${fmt(cc.metrics_reduced?.silhouette)}</td><td>${fmt(c.train_seconds)}s</td><td><code>${esc(c.model_version)}</code></td></tr>`}).join('');
+  el.innerHTML=`<span class="meta-title">版本链与时间切分</span>
+    <div class="meta-row">
+      ${chip('分析版本','<code>'+esc(r.analysis_version)+'</code>')}
+      ${chip('清洗版本','<code>'+esc(r.clean_version)+'</code>')}
+      ${chip('清洗规则',esc(r.rules_version||'—'))}
+      ${chip('T1 切分点',day(r.T1))}
+      ${chip('T2 切分点',day(r.T2))}
+    </div>
+    <span class="meta-title">数据规模</span>
+    <div class="meta-row">
+      ${chip('训练事件',fmt(r.train_events_used))}
+      ${chip('验证事件',fmt(r.valid_events))}
+      ${chip('测试事件',fmt(r.test_events))}
+      ${chip('画像用户',fmt(r.n_profile_users))}
+      ${chip('生成时间',esc((r.created_at||'').replace('T',' ').slice(0,19)))}
+    </div>
+    <p class="fine">切分策略：${esc(r.split_policy||'')}</p>
+  <h3>分类对照（阈值在验证集上调，测试集仅最终评价）</h3>
+  <table><thead><tr><th>算法</th><th>阈值</th><th>验证 F1</th><th>验证 PR-AUC</th><th>测试 F1</th><th>测试 PR-AUC</th><th>模型版本</th></tr></thead><tbody>${cls}</tbody></table>
+  <h3>聚类对照</h3>
+  <table><thead><tr><th>算法</th><th>簇数</th><th>silhouette</th><th>Davies-Bouldin</th><th>Calinski-Harabasz</th><th>训练耗时</th><th>模型版本</th></tr></thead><tbody>${clu}</tbody></table>
+  <h3>降维对照（KMeans k=6 压缩前后）</h3>
+  <table><thead><tr><th>算法</th><th>维数</th><th>累计方差</th><th>标签一致率</th><th>silhouette 前→后</th><th>训练耗时</th><th>模型版本</th></tr></thead><tbody>${red}</tbody></table>
+  ${limitsHTML()}`;
+}
 async function refreshAnalysis(){
   try{
     const st=await api('/api/analysis/status');
     if(st.state!=='ready'){
+      analysisVersion='';analysisLimitations=[];
       $('analysis-state').textContent='尚未训练分析模型';
       $('analysis-meta').textContent=JSON.stringify(st,null,2);
+      $('analysis-overview').className='empty';$('analysis-overview').textContent='训练完成后展示真实指标、版本与适用限制。';
       $('analysis-downloads').innerHTML='<p class="empty">训练完成后可下载报告。</p>';
       return;
     }
@@ -87,62 +137,95 @@ async function refreshAnalysis(){
       clean_version:st.clean_version, clean_task_id:st.clean_task_id,
       T1:st.T1, T2:st.T2, created_at:st.created_at, algorithms:st.algorithms
     },null,2);
-    $('analysis-downloads').innerHTML=`<a href="/api/analysis/download?file=report.json">${DL_ICON}<span>分析报告 JSON</span></a>
-      <a href="/api/analysis/download?file=clu_kmeans_labels.json">${DL_ICON}<span>K-Means 群体</span></a>
-      <a href="/api/analysis/download?file=red_pca_coords.json">${DL_ICON}<span>PCA 坐标</span></a>`;
+    if(analysisVersion!==st.analysis_version){
+      const r=await api('/api/analysis/report');
+      analysisVersion=st.analysis_version;
+      analysisLimitations=r.limitations||[];
+      renderAnalysisOverview(r);
+    }
+    const files=[['report.json','分析报告 JSON'],['clf_decision_tree.joblib','决策树模型'],['clf_logistic_regression.joblib','逻辑回归模型'],
+      ['clu_kmeans_labels.json','K-Means 群体'],['clu_agglomerative_labels.json','层次聚类群体'],
+      ['red_pca_coords.json','PCA 坐标'],['red_truncated_svd_coords.json','SVD 坐标'],
+      ['profiles.joblib','用户画像矩阵'],['features.joblib','特征与统计']];
+    $('analysis-downloads').innerHTML=files.map(([f,n])=>`<a href="/api/analysis/download?file=${encodeURIComponent(f)}">${DL_ICON}<span>${n}</span></a>`).join('');
   }catch(e){$('analysis-state').textContent='分析状态读取失败';$('analysis-meta').textContent=e.message}
 }
 async function runClassify(){
   const uid=$('clf-uid').value, mid=$('clf-mid').value;
-  $('clf-view').innerHTML='<p class="empty">查询中…</p>';
+  $('clf-view').className='empty';$('clf-view').innerHTML='<p class="empty">查询中…</p>';
   try{
     const r=await api(`/api/analysis/classify?user_id=${encodeURIComponent(uid)}&movie_id=${encodeURIComponent(mid)}`);
-    if(r.state!=='ok'){$('clf-view').innerHTML=`<p class="error">${esc(r.reason||'不可用')}</p>`;return}
+    if(r.state!=='ok'){lastClf=null;$('clf-view').innerHTML=`<p class="error">${esc(r.reason||'不可用')}</p>`;return}
+    lastClf=r;$('clf-view').className='';
     const rows=(r.predictions||[]).map(p=>`<tr>
       <td>${esc(p.display_name)}</td><td>${esc(p.predicted_class)}</td>
       <td>${fmt(p.positive_probability)}</td><td>${fmt(p.threshold)}</td>
       <td>${fmt(p.metrics_validation?.f1)}</td><td>${fmt(p.metrics_validation?.pr_auc)}</td>
       <td><code>${esc(p.model_version)}</code></td></tr>`).join('');
-    $('clf-view').innerHTML=`<p class="fine">用户 ${r.user_id} · 电影 ${r.movie_id} ${esc(r.movie_title||'')} · ${esc(r.movie_genres||'')}<br>
-      特征时点：${esc(r.feature_time_mode)} · 分析版本 ${esc(r.analysis_version)} · 清洗 ${esc(r.clean_version)}</p>
-      <table><thead><tr><th>算法</th><th>预测</th><th>正类概率</th><th>阈值</th><th>验证 F1</th><th>验证 PR-AUC</th><th>模型版本</th></tr></thead><tbody>${rows}</tbody></table>`;
+    $('clf-view').innerHTML=`<div class="subject"><b>用户 ${esc(r.user_id)} → 电影 ${esc(r.movie_id)}</b><span>${esc(r.movie_title||'')}${r.movie_genres?' · '+esc(r.movie_genres):''}</span></div>
+      <div class="meta-row">
+        ${chip('特征时点',timeMode[r.feature_time_mode]||esc(r.feature_time_mode||'—'))}
+        ${chip('分析版本','<code>'+esc(r.analysis_version)+'</code>')}
+        ${chip('清洗版本','<code>'+esc(r.clean_version)+'</code>')}
+      </div>
+      <table><thead><tr><th>算法</th><th>预测</th><th>正类概率</th><th>阈值</th><th>验证 F1</th><th>验证 PR-AUC</th><th>模型版本</th></tr></thead><tbody>${rows}</tbody></table>
+      ${limitsHTML()}`;
   }catch(e){$('clf-view').innerHTML=`<p class="error">${esc(e.message)}</p>`}
 }
 async function runCluster(){
   const uid=$('clu-uid').value;
-  $('clu-view').innerHTML='<p class="empty">查询中…</p>';
+  $('clu-view').className='empty';$('clu-view').innerHTML='<p class="empty">查询中…</p>';
   try{
     const r=await api(`/api/analysis/cluster?user_id=${encodeURIComponent(uid)}`);
-    if(r.state!=='ok'){$('clu-view').innerHTML=`<p class="error">${esc(r.reason||'不可用')}</p>`;return}
+    if(r.state!=='ok'){lastClu=null;$('clu-view').innerHTML=`<p class="error">${esc(r.reason||'不可用')}</p>`;return}
+    lastClu=r;$('clu-view').className='';
     const blocks=(r.algorithms||[]).map(block=>{
       const row=block.results?.[0];
       if(!row||row.state!=='ok') return `<div class="algo-block"><h3>${esc(block.display_name)}</h3><p class="error">${esc(row?.reason||'不可用')}</p></div>`;
       const g=row.group_summary||{};
       return `<div class="algo-block"><h3>${esc(block.display_name)} · 群体 ${g.cluster_id}</h3>
-        <p class="fine">规模 ${fmt(g.size)} · 均分 ${fmt(g.mean_avg_rating)} · 历史条数均值 ${fmt(g.mean_rating_count)}
-        · silhouette ${fmt(block.metrics?.silhouette)} · <code>${esc(block.model_version)}</code></p>
+        <div class="meta-row">
+          ${chip('群体规模',fmt(g.size))}
+          ${chip('平均评分',fmt(g.mean_avg_rating))}
+          ${chip('人均评分数',fmt(g.mean_rating_count))}
+          ${chip('silhouette',fmt(block.metrics?.silhouette))}
+          ${chip('模型版本','<code>'+esc(block.model_version)+'</code>')}
+        </div>
         <p>代表类型：${(g.top_genres||[]).map(x=>esc(x.genre)+'('+x.users+')').join('、')||'无'}</p>
         <p class="fine">样例用户：${(g.sample_user_ids||[]).join(', ')}</p></div>`;
     }).join('');
-    $('clu-view').innerHTML=`<p class="fine">分析 ${esc(r.analysis_version)} · 清洗 ${esc(r.clean_version)}</p>${blocks}`;
+    $('clu-view').innerHTML=versionChips(r)+blocks+limitsHTML();
   }catch(e){$('clu-view').innerHTML=`<p class="error">${esc(e.message)}</p>`}
 }
 async function runReduce(){
-  $('red-view').innerHTML='<p class="empty">查询中…</p>';
+  $('red-view').className='empty';$('red-view').innerHTML='<p class="empty">查询中…</p>';
+  const p=new URLSearchParams({limit:'120'});
+  const dims=$('red-dims').value, vt=$('red-var').value, ca=$('red-clu').value, nk=$('red-k').value;
+  if(dims) p.set('n_components',dims);
+  if(vt) p.set('variance_threshold',vt);
+  if(ca) p.set('cluster_algo',ca);
+  if(nk) p.set('n_clusters',nk);
   try{
-    const r=await api('/api/analysis/reduce?limit=120');
-    if(r.state!=='ok'){$('red-view').innerHTML=`<p class="error">${esc(r.reason||'不可用')}</p>`;return}
+    const r=await api('/api/analysis/reduce?'+p.toString());
+    if(r.state!=='ok'){lastRed=null;$('red-view').innerHTML=`<p class="error">${esc(r.reason||'不可用')}</p>`;return}
+    lastRed=r;$('red-view').className='';
     const blocks=(r.algorithms||[]).map(block=>{
       const cc=block.cluster_compare||{};
+      const prm=block.params||{};
       return `<div class="algo-block"><h3>${esc(block.display_name)}</h3>
-        <p class="fine">${block.original_dims} → ${block.reduced_dims} 维 · 累计方差 ${fmt(block.cumulative_variance)}
-        · 训练 ${fmt(block.train_seconds)}s · 标签一致率 ${fmt(cc.label_agreement)}
-        · 原 silhouette ${fmt(cc.metrics_original?.silhouette)} / 降维后 ${fmt(cc.metrics_reduced?.silhouette)}
-        · <code>${esc(block.model_version)}</code></p>
-        <p class="fine">${esc(block.memory_note||'')}</p>
-        ${scatterSVG(block.points, block.display_name+' 二维投影（颜色=降维空间 K-Means）')}</div>`;
+        <div class="meta-row">
+          ${chip('维数',block.original_dims+' → '+block.reduced_dims)}
+          ${chip('累计方差',fmt(block.cumulative_variance))}
+          ${chip('训练耗时',fmt(block.train_seconds)+' s')}
+          ${chip('对照聚类',esc(cc.cluster_algo||'kmeans')+' · k='+(cc.k??cc.kmeans_k??'—'))}
+          ${chip('标签一致率',fmt(cc.label_agreement))}
+          ${chip('silhouette 前→后',fmt(cc.metrics_original?.silhouette)+' → '+fmt(cc.metrics_reduced?.silhouette))}
+          ${chip('模型版本','<code>'+esc(block.model_version)+'</code>')}
+        </div>
+        <p class="fine">${esc(block.memory_note||'')}${prm.variance_threshold!=null?' · 保留阈值 '+fmt(prm.variance_threshold):''}</p>
+        ${scatterSVG(block.points, block.display_name+' 二维投影（颜色=降维空间聚类）')}</div>`;
     }).join('');
-    $('red-view').innerHTML=`<p class="fine">分析 ${esc(r.analysis_version)} · 清洗 ${esc(r.clean_version)}</p>${blocks}`;
+    $('red-view').innerHTML=versionChips(r,chip('计算方式',r.on_demand?'按需重算（未写入登记产物）':'登记结果'))+blocks;
   }catch(e){$('red-view').innerHTML=`<p class="error">${esc(e.message)}</p>`}
 }
 async function refresh(){
@@ -184,9 +267,10 @@ async function send(text,automatic=false){
     else {
       bubble(r.reply);
       if(r.tools&&r.tools.length)bubble('实际调用工具：'+r.tools.join(' → '));
-      if(r.task_id&&r.task_id!==current){current=r.task_id;clearResult()}
+      if(r.task_id&&r.task_id!==current){current=r.task_id;clearResult();switchView('clean')}
       if(r.tools&&r.tools.includes('start_pipeline'))completionAsked.add(r.task_id);
       if(r.tools&&(r.tools.includes('train_analysis')||r.tools.includes('classify_high_rating')||r.tools.includes('cluster_users')||r.tools.includes('reduce_users'))){
+        switchView('analysis');
         await refreshAnalysis();
       }
     }
@@ -201,7 +285,13 @@ $('task-select').onchange=e=>{current=e.target.value;clearResult();refresh()};
 $('clf-run').onclick=()=>runClassify();
 $('clu-run').onclick=()=>runCluster();
 $('red-run').onclick=()=>runReduce();
+$('clf-dl').onclick=()=>downloadJSON(lastClf,'classify_result.json');
+$('clu-dl').onclick=()=>downloadJSON(lastClu,'cluster_result.json');
+$('red-dl').onclick=()=>downloadJSON(lastRed,'reduce_result.json');
+$('tab-clean').onclick=()=>switchView('clean');
+$('tab-analysis').onclick=()=>switchView('analysis');
 $('train-btn').onclick=async()=>{
+  switchView('analysis');
   $('analysis-state').textContent='训练已提交…';
   try{const r=await api('/api/analysis/train',{});bubble('训练请求：'+JSON.stringify(r));}
   catch(e){bubble(e.message,'error')}

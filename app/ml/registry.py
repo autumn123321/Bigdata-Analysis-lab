@@ -21,13 +21,14 @@ RUNS = ROOT / 'runtime' / 'runs'
 ANALYSIS = ROOT / 'runtime' / 'analysis'
 ANALYSIS.mkdir(parents=True, exist_ok=True)
 LOCK = threading.Lock()
-_CACHE = {'bundle': None, 'path': None, 'models': None}
+_CACHE = {'bundle': None, 'path': None, 'models': None, 'profiles': None}
 
 
 def clear_cache():
     _CACHE['bundle'] = None
     _CACHE['path'] = None
     _CACHE['models'] = None
+    _CACHE['profiles'] = None
 
 
 def now():
@@ -242,6 +243,7 @@ def train_all(clean_task_id: str | None = None, n_clusters: int = 6, n_component
         }
         dump(out / 'report.json', report)
         _CACHE['models'] = None
+        _CACHE['profiles'] = None
         return {'state': 'ready', 'analysis_version': analysis_version,
                 'clean_task_id': task_id, 'clean_version': manifest.get('clean_version'),
                 'report_path': str(out / 'report.json'),
@@ -395,7 +397,9 @@ def cluster_lookup(user_id: int | None = None, algo: str | None = None, user_ids
     }
 
 
-def reduce_lookup(user_ids: list | None = None, algo: str | None = None, limit: int = 80):
+def reduce_lookup(user_ids: list | None = None, algo: str | None = None, limit: int = 80,
+                  n_components: int | None = None, variance_threshold: float | None = None,
+                  cluster_algo: str | None = None, n_clusters: int | None = None):
     models = _ensure_models()
     if models is None:
         return {'state': 'unavailable', 'reason': '分析结果尚未生成'}
@@ -403,25 +407,59 @@ def reduce_lookup(user_ids: list | None = None, algo: str | None = None, limit: 
     if algo and algo not in models['reduction']:
         return {'state': 'unavailable', 'reason': f'未知降维算法 {algo}，可选：{list(models["reduction"])}'}
 
+    custom = any(v is not None for v in (n_components, variance_threshold, cluster_algo, n_clusters))
+    if custom:
+        if n_components is not None and not (2 <= int(n_components) <= 23):
+            return {'state': 'unavailable', 'reason': f'n_components={n_components} 无效，需在 2~23 之间'}
+        if variance_threshold is not None and not (0.0 < float(variance_threshold) < 1.0):
+            return {'state': 'unavailable', 'reason': f'variance_threshold={variance_threshold} 无效，需在 (0,1) 之间'}
+        if n_clusters is not None and not (2 <= int(n_clusters) <= 12):
+            return {'state': 'unavailable', 'reason': f'n_clusters={n_clusters} 无效，需在 2~12 之间'}
+        if cluster_algo is not None and cluster_algo not in ('kmeans', 'agglomerative'):
+            return {'state': 'unavailable', 'reason': f'未知对照聚类算法 {cluster_algo}，可选 kmeans/agglomerative'}
+        profiles = _ensure_profiles()
+        if profiles is None:
+            return {'state': 'unavailable', 'reason': '用户画像矩阵缺失，无法按需降维'}
+        entries = {}
+        for name in algos:
+            e = reduce_mod.reduce_on_demand(
+                profiles['user_ids'], profiles['X'], name,
+                n_components=n_components, variance_threshold=variance_threshold,
+                cluster_algo=cluster_algo or 'kmeans', n_clusters=int(n_clusters or 6))
+            e['model_version'] = models['report']['analysis_version'] + '-' + name + '-ondemand'
+            entries[name] = e
+    else:
+        entries = models['reduction']
+
     if not user_ids:
         # sample from available coords
         sample_algo = algos[0]
-        coords = models['reduction'][sample_algo]['coords_2d']
+        coords = entries[sample_algo]['coords_2d']
         user_ids = [int(u) for u in list(coords.keys())[: int(limit)]]
     else:
         user_ids = [int(x) for x in user_ids][: int(limit)]
 
     out = []
     for name in algos:
-        entry = models['reduction'][name]
-        out.append(reduce_mod.lookup_users(entry, user_ids))
+        out.append(reduce_mod.lookup_users(entries[name], user_ids))
     return {
         'state': 'ok',
         'analysis_version': models['report']['analysis_version'],
         'clean_version': models['report']['clean_version'],
         'algorithms': out,
         'compare': len(out) > 1,
+        'on_demand': custom,
     }
+
+
+def _ensure_profiles():
+    if _CACHE['profiles'] is not None:
+        return _CACHE['profiles']
+    p = analysis_dir() / 'profiles.joblib'
+    if not p.exists():
+        return None
+    _CACHE['profiles'] = joblib.load(p)
+    return _CACHE['profiles']
 
 
 def get_report():

@@ -60,7 +60,15 @@ class Handler(BaseHTTPRequestHandler):
             if path=='/api/analysis/reduce':
                 algo=query.get('algo',[None])[0]
                 limit=int(query.get('limit',['80'])[0])
-                return self.json(analysis.reduce_lookup(algo=algo, limit=limit))
+                nc=query.get('n_components',[None])[0]
+                vt=query.get('variance_threshold',[None])[0]
+                ca=query.get('cluster_algo',[None])[0]
+                nk=query.get('n_clusters',[None])[0]
+                return self.json(analysis.reduce_lookup(algo=algo, limit=limit,
+                    n_components=int(nc) if nc not in (None,'') else None,
+                    variance_threshold=float(vt) if vt not in (None,'') else None,
+                    cluster_algo=ca or None,
+                    n_clusters=int(nk) if nk not in (None,'') else None))
             if path=='/api/download':
                 name=query['file'][0]
                 allowed={'report.json','report.md','manifest.json','execution.json','events.jsonl','hadoop.log','jobs.json','rules.json',
@@ -92,6 +100,7 @@ class Handler(BaseHTTPRequestHandler):
             if path not in ('/','/index.html','/style.css','/ui.js'): return self.json({'error':'Not found'},404)
             p=Path(__file__).parent/('index.html' if path=='/' else path[1:])
             self.send_response(200); self.send_header('Content-Type',(mimetypes.guess_type(str(p))[0] or 'text/plain')+'; charset=utf-8')
+            self.send_header('Cache-Control','no-cache')
             self.end_headers(); self.wfile.write(p.read_bytes())
         except (KeyError,ValueError,FileNotFoundError) as e: self.json({'error':str(e)},400)
 
