@@ -52,28 +52,42 @@ def _label_agreement(a, b):
     return float(np.mean(mapped == b))
 
 
+def _make_scaler(algo):
+    """PCA 用「减均值 + 除标准差」；TruncatedSVD 刻意不中心化，只除标准差。
+
+    TruncatedSVD 的设计前提就是不做中心化（才能直接吃稀疏矩阵）。这里给它
+    with_mean=False，是为了让两个算法在数学前提上真正区分开，而不是把同一份
+    已中心化的矩阵喂给两者、比出两个几乎一样的数字。
+    """
+    return StandardScaler(with_mean=(algo != 'truncated_svd'))
+
+
 def train_reducers(uids, X, n_components=8, viz_dims=2, cluster_k=6):
-    scaler = StandardScaler()
-    Xs = scaler.fit_transform(X)
-    n_comp = min(n_components, Xs.shape[1], Xs.shape[0] - 1)
+    scaler_pca = _make_scaler('pca')
+    scaler_svd = _make_scaler('truncated_svd')
+    Xs_pca = scaler_pca.fit_transform(X)
+    Xs_svd = scaler_svd.fit_transform(X)
+    n_comp = min(n_components, Xs_pca.shape[1], Xs_pca.shape[0] - 1)
     results = {}
 
-    # PCA
+    # PCA（中心化 + 缩放）
     t0 = time.perf_counter()
     pca = PCA(n_components=n_comp, random_state=42)
-    Z = pca.fit_transform(Xs)
+    Z = pca.fit_transform(Xs_pca)
     sec = time.perf_counter() - t0
     explained = pca.explained_variance_ratio_
     Z2 = Z[:, :viz_dims]
-    compare = _compare_clustering(Xs, Z, n_clusters=cluster_k)
+    compare = _compare_clustering(Xs_pca, Z, n_clusters=cluster_k)
     coords = {int(u): Z2[i].astype(float).tolist() for i, u in enumerate(uids)}
     results['pca'] = {
         'algo': 'pca',
         'display_name': 'PCA',
         'model': pca,
-        'scaler': scaler,
+        'scaler': scaler_pca,
+        'preprocess': {'centered': True, 'scaled': True,
+                       'note': '减均值 + 除标准差（PCA 必须中心化）'},
         'params': {'n_components': n_comp, 'viz_dims': viz_dims},
-        'original_dims': int(Xs.shape[1]),
+        'original_dims': int(Xs_pca.shape[1]),
         'reduced_dims': int(n_comp),
         'explained_variance_ratio': [float(x) for x in explained],
         'cumulative_variance': float(explained.sum()),
@@ -89,25 +103,27 @@ def train_reducers(uids, X, n_components=8, viz_dims=2, cluster_k=6):
         },
         'labels_reduced_kmeans': {int(u): int(l) for u, l in zip(uids, compare['labels_reduced'])},
         'train_seconds': round(sec, 3),
-        'memory_note': f'input={Xs.nbytes}B reduced={Z.nbytes}B',
+        'memory_note': f'input={Xs_pca.nbytes}B reduced={Z.nbytes}B',
     }
 
-    # TruncatedSVD (works on scaled features; mean already removed by StandardScaler)
+    # TruncatedSVD（不中心化，只除标准差 —— 保留均值偏移，与 PCA 形成真实对照）
     t0 = time.perf_counter()
     svd = TruncatedSVD(n_components=n_comp, random_state=42)
-    Zs = svd.fit_transform(Xs)
+    Zs = svd.fit_transform(Xs_svd)
     sec = time.perf_counter() - t0
     explained = svd.explained_variance_ratio_
     Z2 = Zs[:, :viz_dims]
-    compare = _compare_clustering(Xs, Zs, n_clusters=cluster_k)
+    compare = _compare_clustering(Xs_svd, Zs, n_clusters=cluster_k)
     coords = {int(u): Z2[i].astype(float).tolist() for i, u in enumerate(uids)}
     results['truncated_svd'] = {
         'algo': 'truncated_svd',
         'display_name': 'TruncatedSVD',
         'model': svd,
-        'scaler': scaler,
+        'scaler': scaler_svd,
+        'preprocess': {'centered': False, 'scaled': True,
+                       'note': '仅除标准差，不减均值（TruncatedSVD 保留均值偏移）'},
         'params': {'n_components': n_comp, 'viz_dims': viz_dims},
-        'original_dims': int(Xs.shape[1]),
+        'original_dims': int(Xs_svd.shape[1]),
         'reduced_dims': int(n_comp),
         'explained_variance_ratio': [float(x) for x in explained],
         'cumulative_variance': float(explained.sum()),
@@ -123,7 +139,7 @@ def train_reducers(uids, X, n_components=8, viz_dims=2, cluster_k=6):
         },
         'labels_reduced_kmeans': {int(u): int(l) for u, l in zip(uids, compare['labels_reduced'])},
         'train_seconds': round(sec, 3),
-        'memory_note': f'input={Xs.nbytes}B reduced={Zs.nbytes}B',
+        'memory_note': f'input={Xs_svd.nbytes}B reduced={Zs.nbytes}B',
     }
     return results
 
@@ -140,11 +156,15 @@ def reduce_on_demand(uids, X, algo, n_components=None, variance_threshold=None,
 
     Not persisted; registered artifacts remain the 8-dim default versions.
     """
-    scaler = StandardScaler()
+    scaler = _make_scaler(algo)
     Xs = scaler.fit_transform(X)
     max_comp = min(Xs.shape[1], Xs.shape[0] - 1)
     ctor = PCA if algo == 'pca' else TruncatedSVD
     display = 'PCA' if algo == 'pca' else 'TruncatedSVD'
+    preprocess = ({'centered': True, 'scaled': True,
+                   'note': '减均值 + 除标准差（PCA 必须中心化）'} if algo == 'pca' else
+                  {'centered': False, 'scaled': True,
+                   'note': '仅除标准差，不减均值（TruncatedSVD 保留均值偏移）'})
 
     t0 = time.perf_counter()
     if variance_threshold is not None:
@@ -163,6 +183,8 @@ def reduce_on_demand(uids, X, algo, n_components=None, variance_threshold=None,
     return {
         'algo': algo,
         'display_name': display,
+        'scaler': scaler,
+        'preprocess': preprocess,
         'params': {
             'n_components': int(k),
             'viz_dims': viz_dims,
@@ -226,6 +248,7 @@ def lookup_users(entry, user_ids):
         'explained_variance_ratio': entry['explained_variance_ratio'],
         'cluster_compare': entry['cluster_compare'],
         'params': entry['params'],
+        'preprocess': entry.get('preprocess'),
         'train_seconds': entry['train_seconds'],
         'memory_note': entry['memory_note'],
         'model_version': entry.get('model_version'),

@@ -215,6 +215,7 @@ def train_all(clean_task_id: str | None = None, n_clusters: int = 6, n_component
             joblib.dump({
                 'model': v['model'], 'scaler': v['scaler'], 'params': v['params'],
                 'algo': v['algo'], 'display_name': v['display_name'],
+                'preprocess': v.get('preprocess'),
                 'coords_2d': v['coords_2d'], 'cluster_compare': v['cluster_compare'],
                 'labels_reduced_kmeans': v['labels_reduced_kmeans'],
                 'explained_variance_ratio': v['explained_variance_ratio'],
@@ -233,12 +234,13 @@ def train_all(clean_task_id: str | None = None, n_clusters: int = 6, n_component
                 'reduced_dims': v['reduced_dims'],
                 'algo': v['algo'], 'display_name': v['display_name'],
                 'params': v['params'], 'train_seconds': v['train_seconds'],
+                'preprocess': v.get('preprocess'),
                 'memory_note': v['memory_note'], 'model_version': model_version,
             })
             red_public[k] = {kk: v[kk] for kk in (
                 'algo', 'display_name', 'params', 'original_dims', 'reduced_dims',
                 'explained_variance_ratio', 'cumulative_variance', 'cluster_compare',
-                'train_seconds', 'memory_note', 'model_version')}
+                'train_seconds', 'memory_note', 'model_version', 'preprocess')}
 
         joblib.dump({'schema': schema, 'stats': {
             'global_avg': stats['global_avg'],

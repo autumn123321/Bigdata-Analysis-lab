@@ -117,7 +117,7 @@ function renderAnalysisOverview(r){
   const el=$('analysis-overview');el.className='';
   const cls=Object.values(r.classification||{}).map(c=>`<tr><td>${esc(c.display_name)}</td><td>${fmt(c.threshold)}</td><td>${fmt(c.metrics_validation?.f1)}</td><td>${fmt(c.metrics_validation?.pr_auc)}</td><td>${fmt(c.metrics_test?.f1)}</td><td>${fmt(c.metrics_test?.pr_auc)}</td><td><code>${esc(c.model_version)}</code></td></tr>`).join('');
   const clu=Object.values(r.clustering||{}).map(c=>`<tr><td>${esc(c.display_name)}</td><td>${fmt(c.metrics?.n_clusters)}</td><td>${fmt(c.metrics?.silhouette)}</td><td>${fmt(c.metrics?.davies_bouldin)}</td><td>${fmt(c.metrics?.calinski_harabasz)}</td><td>${fmt(c.train_seconds)}s</td><td><code>${esc(c.model_version)}</code></td></tr>`).join('');
-  const red=Object.values(r.reduction||{}).map(c=>{const cc=c.cluster_compare||{};return `<tr><td>${esc(c.display_name)}</td><td>${c.original_dims} → ${c.reduced_dims}</td><td>${fmt(c.cumulative_variance)}</td><td>${fmt(cc.label_agreement)}</td><td>${fmt(cc.metrics_original?.silhouette)} → ${fmt(cc.metrics_reduced?.silhouette)}</td><td>${fmt(c.train_seconds)}s</td><td><code>${esc(c.model_version)}</code></td></tr>`}).join('');
+  const red=Object.values(r.reduction||{}).map(c=>{const cc=c.cluster_compare||{};return `<tr><td>${esc(c.display_name)}</td><td>${c.preprocess?(c.preprocess.centered?'中心化 + 除标准差':'不中心化 · 仅除标准差'):'—'}</td><td>${c.original_dims} → ${c.reduced_dims}</td><td>${fmt(c.cumulative_variance)}</td><td>${fmt(cc.label_agreement)}</td><td>${fmt(cc.metrics_original?.silhouette)} → ${fmt(cc.metrics_reduced?.silhouette)}</td><td>${fmt(c.train_seconds)}s</td><td><code>${esc(c.model_version)}</code></td></tr>`}).join('');
   el.innerHTML=`<span class="meta-title">版本链与时间切分</span>
     <div class="meta-row">
       ${chip('分析版本','<code>'+esc(r.analysis_version)+'</code>')}
@@ -140,7 +140,7 @@ function renderAnalysisOverview(r){
   <h3>聚类对照</h3>
   <table><thead><tr><th>算法</th><th>簇数</th><th title="轮廓系数（Silhouette）：衡量簇内紧密、簇间分离程度，取值 -1~1，越大越好">轮廓系数</th><th title="Davies-Bouldin 指数：簇内散度与簇间距离的比值，越小越好">DB 指数</th><th title="Calinski-Harabasz 指数：簇间方差与簇内方差之比，越大越好">CH 指数</th><th>训练耗时</th><th>模型版本</th></tr></thead><tbody>${clu}</tbody></table>
   <h3>降维对照（KMeans k=6 压缩前后）</h3>
-  <table><thead><tr><th>算法</th><th>维数</th><th>累计方差</th><th>标签一致率</th><th>轮廓系数 前→后</th><th>训练耗时</th><th>模型版本</th></tr></thead><tbody>${red}</tbody></table>
+  <table><thead><tr><th>算法</th><th>预处理</th><th>维数</th><th>累计方差</th><th>标签一致率</th><th>轮廓系数 前→后</th><th>训练耗时</th><th>模型版本</th></tr></thead><tbody>${red}</tbody></table>
   ${limitsHTML()}`;
 }
 async function refreshAnalysis(){
@@ -250,6 +250,7 @@ async function runReduce(){
       return `<div class="algo-block"><div class="algo-head"><h3>${esc(block.display_name)}</h3><button class="ghost dl-svg" data-svg="red-svg-${i}" data-name="reduction_${esc(block.algo)}.svg" type="button">下载图表</button></div>
         <div class="meta-row">
           ${chip('维数',block.original_dims+' → '+block.reduced_dims)}
+          ${chip('预处理',block.preprocess?(block.preprocess.centered?'中心化 + 除标准差':'不中心化 · 仅除标准差'):'—')}
           ${chip('累计方差',fmt(block.cumulative_variance))}
           ${chip('训练耗时',fmt(block.train_seconds)+' s')}
           ${chip('对照聚类',esc(cc.cluster_algo||'kmeans')+' · k='+(cc.k??cc.kmeans_k??'—'))}
@@ -257,7 +258,7 @@ async function runReduce(){
           ${chip('轮廓系数 前→后',fmt(cc.metrics_original?.silhouette)+' → '+fmt(cc.metrics_reduced?.silhouette))}
           ${chip('模型版本','<code>'+esc(block.model_version)+'</code>')}
         </div>
-        <p class="fine">${esc(block.memory_note||'')}${prm.variance_threshold!=null?' · 保留阈值 '+fmt(prm.variance_threshold):''}</p>
+        <p class="fine">${esc(block.memory_note||'')}${prm.variance_threshold!=null?' · 保留阈值 '+fmt(prm.variance_threshold):''}${block.preprocess?' · 预处理：'+esc(block.preprocess.note):''}${block.preprocess&&!block.preprocess.centered?' · 未中心化时前几个主成分主要捕捉均值方向，累计方差不能与 PCA 直接比较':''}</p>
         ${scatterSVG(block.points, block.display_name+' 二维投影（颜色=降维空间聚类）','red-svg-'+i)}</div>`;
     }).join('');
     $('red-view').innerHTML=versionChips(r,chip('计算方式',r.on_demand?'按需重算（未写入登记产物）':'登记结果'))+blocks;

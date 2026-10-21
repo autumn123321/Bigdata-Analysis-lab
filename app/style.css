@@ -28,7 +28,7 @@ th,td{overflow-wrap:anywhere;vertical-align:top}
 td code{font:11px/1.5 Consolas,monospace;background:#eef2ec;padding:1px 5px;border-radius:4px;word-break:break-all}
 .results tbody tr:hover td{background:#fafbf8}
 #analysis-overview{overflow-x:auto}
-#analysis-overview table{min-width:720px}
+#analysis-overview table{min-width:820px}
 #clf-view,#clu-view,#red-view{overflow-x:auto}
 #clf-view table{min-width:680px}
 #analysis-overview p.fine{min-width:0}
