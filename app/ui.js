@@ -113,12 +113,12 @@ function renderAnalysisOverview(r){
       ${chip('生成时间',esc((r.created_at||'').replace('T',' ').slice(0,19)))}
     </div>
     <p class="fine">切分策略：${esc(r.split_policy||'')}</p>
-  <h3>分类对照（阈值在验证集上调，测试集仅最终评价）</h3>
+  <h3>分类对照</h3>
   <table><thead><tr><th>算法</th><th>阈值</th><th>验证 F1</th><th>验证 PR-AUC</th><th>测试 F1</th><th>测试 PR-AUC</th><th>模型版本</th></tr></thead><tbody>${cls}</tbody></table>
   <h3>聚类对照</h3>
-  <table><thead><tr><th>算法</th><th>簇数</th><th>silhouette</th><th>Davies-Bouldin</th><th>Calinski-Harabasz</th><th>训练耗时</th><th>模型版本</th></tr></thead><tbody>${clu}</tbody></table>
+  <table><thead><tr><th>算法</th><th>簇数</th><th title="轮廓系数（Silhouette）：衡量簇内紧密、簇间分离程度，取值 -1~1，越大越好">轮廓系数</th><th title="Davies-Bouldin 指数：簇内散度与簇间距离的比值，越小越好">DB 指数</th><th title="Calinski-Harabasz 指数：簇间方差与簇内方差之比，越大越好">CH 指数</th><th>训练耗时</th><th>模型版本</th></tr></thead><tbody>${clu}</tbody></table>
   <h3>降维对照（KMeans k=6 压缩前后）</h3>
-  <table><thead><tr><th>算法</th><th>维数</th><th>累计方差</th><th>标签一致率</th><th>silhouette 前→后</th><th>训练耗时</th><th>模型版本</th></tr></thead><tbody>${red}</tbody></table>
+  <table><thead><tr><th>算法</th><th>维数</th><th>累计方差</th><th>标签一致率</th><th>轮廓系数 前→后</th><th>训练耗时</th><th>模型版本</th></tr></thead><tbody>${red}</tbody></table>
   ${limitsHTML()}`;
 }
 async function refreshAnalysis(){
@@ -188,7 +188,7 @@ async function runCluster(){
           ${chip('群体规模',fmt(g.size))}
           ${chip('平均评分',fmt(g.mean_avg_rating))}
           ${chip('人均评分数',fmt(g.mean_rating_count))}
-          ${chip('silhouette',fmt(block.metrics?.silhouette))}
+          ${chip('轮廓系数',fmt(block.metrics?.silhouette))}
           ${chip('模型版本','<code>'+esc(block.model_version)+'</code>')}
         </div>
         <p>代表类型：${(g.top_genres||[]).map(x=>esc(x.genre)+'('+x.users+')').join('、')||'无'}</p>
@@ -219,7 +219,7 @@ async function runReduce(){
           ${chip('训练耗时',fmt(block.train_seconds)+' s')}
           ${chip('对照聚类',esc(cc.cluster_algo||'kmeans')+' · k='+(cc.k??cc.kmeans_k??'—'))}
           ${chip('标签一致率',fmt(cc.label_agreement))}
-          ${chip('silhouette 前→后',fmt(cc.metrics_original?.silhouette)+' → '+fmt(cc.metrics_reduced?.silhouette))}
+          ${chip('轮廓系数 前→后',fmt(cc.metrics_original?.silhouette)+' → '+fmt(cc.metrics_reduced?.silhouette))}
           ${chip('模型版本','<code>'+esc(block.model_version)+'</code>')}
         </div>
         <p class="fine">${esc(block.memory_note||'')}${prm.variance_threshold!=null?' · 保留阈值 '+fmt(prm.variance_threshold):''}</p>
