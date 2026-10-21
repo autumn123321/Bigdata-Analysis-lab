@@ -64,4 +64,51 @@ class AgentTests(unittest.TestCase):
             self.assertIn('连接失败',result['reply'])
             self.assertEqual(result['trace'][0]['tool'],'start_pipeline')
 
+class AnalysisRegistryTests(unittest.TestCase):
+    """Requirement-level checks against the registered analysis artifacts."""
+    root=Path(__file__).resolve().parents[1]
+    ready=(root/'runtime/analysis/current/report.json').exists()
+
+    @unittest.skipUnless(ready,'analysis artifacts not trained in this workspace')
+    def test_user_without_training_history_is_unavailable(self):
+        result=agent.analysis.classify_predict(1,1193)
+        self.assertEqual(result['state'],'unavailable')
+        self.assertIn('无可用评分',result['reason'])
+        self.assertNotIn('predictions',result)
+
+    @unittest.skipUnless(ready,'analysis artifacts not trained in this workspace')
+    def test_normal_user_still_predicts_with_both_algorithms(self):
+        result=agent.analysis.classify_predict(32,1193)
+        self.assertEqual(result['state'],'ok')
+        self.assertEqual(len(result['predictions']),2)
+        self.assertTrue(all('model_version' in p for p in result['predictions']))
+
+    def test_missing_clean_task_returns_explicit_status(self):
+        result=agent.analysis.train_all('no-such-task')
+        self.assertEqual(result['state'],'unavailable')
+        self.assertIn('清洗任务不存在',result['reason'])
+
+    @unittest.skipUnless(ready,'analysis artifacts not trained in this workspace')
+    def test_cluster_on_demand_cluster_count(self):
+        result=agent.analysis.cluster_lookup(user_id=32,algo='kmeans',n_clusters=2)
+        self.assertEqual(result['state'],'ok')
+        self.assertTrue(result['on_demand'])
+        block=result['algorithms'][0]
+        self.assertEqual(block['params']['n_clusters'],2)
+        self.assertTrue(block['model_version'].endswith('k2-ondemand'))
+        self.assertEqual(block['results'][0]['state'],'ok')
+
+    def test_cluster_rejects_invalid_cluster_count(self):
+        result=agent.analysis.cluster_lookup(user_id=32,algo='kmeans',n_clusters=1)
+        self.assertEqual(result['state'],'unavailable')
+
+    @unittest.skipUnless(ready,'analysis artifacts not trained in this workspace')
+    def test_profile_sample_available_and_missing_user_explained(self):
+        ok=agent.analysis.profile_lookup(32)
+        self.assertEqual(ok['state'],'ok')
+        self.assertEqual(len(ok['dimensions']),24)
+        missing=agent.analysis.profile_lookup(1)
+        self.assertEqual(missing['state'],'unavailable')
+        self.assertIn('不在训练期画像中',missing['reason'])
+
 if __name__=='__main__':unittest.main(verbosity=2)

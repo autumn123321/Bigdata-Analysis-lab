@@ -42,7 +42,7 @@ class Handler(BaseHTTPRequestHandler):
                 if not p.exists(): return self.json({'error':'报告尚未生成'},409)
                 return self.json(json.loads(p.read_text(encoding='utf-8')))
             if path=='/api/analysis/status':
-                return self.json(analysis.analysis_status())
+                return self.json(agent.analysis_state())
             if path=='/api/analysis/report':
                 r=analysis.get_report()
                 if r.get('state')=='unavailable': return self.json(r,409)
@@ -56,7 +56,15 @@ class Handler(BaseHTTPRequestHandler):
             if path=='/api/analysis/cluster':
                 uid=query.get('user_id',[None])[0]
                 algo=query.get('algo',[None])[0]
-                return self.json(analysis.cluster_lookup(user_id=int(uid) if uid else None, algo=algo))
+                nk=query.get('n_clusters',[None])[0]
+                return self.json(analysis.cluster_lookup(
+                    user_id=int(uid) if uid else None, algo=algo,
+                    n_clusters=int(nk) if nk not in (None,'') else None))
+            if path=='/api/analysis/profile':
+                uid=query.get('user_id',[None])[0]
+                if uid in (None,''):
+                    return self.json({'state':'unavailable','reason':'需要提供 user_id'}, 400)
+                return self.json(analysis.profile_lookup(int(uid)))
             if path=='/api/analysis/reduce':
                 algo=query.get('algo',[None])[0]
                 limit=int(query.get('limit',['80'])[0])

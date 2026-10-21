@@ -88,12 +88,59 @@ def _load_bundle(task_id: str):
     return bundle, manifest
 
 
+CLEAN_FILES = ('users.dat', 'movies.dat', 'ratings.dat')
+
+
+def _clean_problem(task_id: str, verify_hash: bool = True):
+    """Return an explicit reason when the clean snapshot is missing or inconsistent."""
+    folder = RUNS / task_id
+    status_path = folder / 'status.json'
+    if not status_path.exists():
+        return f'清洗任务不存在：{task_id}'
+    try:
+        state = json.loads(status_path.read_text(encoding='utf-8')).get('state')
+    except Exception as error:
+        return f'清洗任务状态无法读取：{error}'
+    if state != 'completed':
+        return f'清洗任务未完成（当前状态：{state}）'
+    if not (folder / 'manifest.json').exists():
+        return '清洗任务缺少版本登记 manifest.json'
+    clean_dir = folder / 'clean'
+    missing = [name for name in CLEAN_FILES if not (clean_dir / name).is_file()]
+    if missing:
+        return '清洗数据缺失：' + '、'.join(missing)
+    if not verify_hash:
+        return None
+    try:
+        manifest = load_manifest(folder)
+        actual = {name: hashlib.sha256((clean_dir / name).read_bytes()).hexdigest()
+                  for name in CLEAN_FILES}
+    except Exception as error:
+        return f'清洗数据无法校验：{error}'
+    expected = manifest.get('clean_sha256') or {}
+    for name in CLEAN_FILES:
+        if expected.get(name) and expected[name] != actual[name]:
+            return f'清洗数据版本不一致：{name} 的摘要与登记不符'
+    version = 'clean-' + hashlib.sha256(
+        json.dumps(actual, sort_keys=True).encode()).hexdigest()[:16]
+    if manifest.get('clean_version') and manifest['clean_version'] != version:
+        return '清洗数据版本与登记版本不一致'
+    return None
+
+
 def train_all(clean_task_id: str | None = None, n_clusters: int = 6, n_components: int = 8):
     with LOCK:
         task_id = clean_task_id or default_clean_task()
         if not task_id:
             return {'state': 'unavailable', 'reason': '没有可用的迭代一清洗完成任务'}
-        bundle, manifest = _load_bundle(task_id)
+        problem = _clean_problem(task_id)
+        if problem:
+            return {'state': 'unavailable', 'reason': problem, 'clean_task_id': task_id}
+        try:
+            bundle, manifest = _load_bundle(task_id)
+        except Exception as error:
+            return {'state': 'unavailable',
+                    'reason': f'清洗数据不可用：{error}', 'clean_task_id': task_id}
         t1, t2 = int(manifest['T1']), int(manifest['T2'])
         train_m, valid_m, test_m = split_mask(bundle['timestamps'], t1, t2)
         if not train_m.any() or not valid_m.any() or not test_m.any():
@@ -287,7 +334,14 @@ def classify_predict(user_id: int, movie_id: int, algo: str | None = None, times
     if models is None:
         return {'state': 'unavailable', 'reason': '分析结果尚未生成'}
     task_id = models['report']['clean_task_id']
-    bundle, manifest = _load_bundle(task_id)
+    problem = _clean_problem(task_id, verify_hash=False)
+    if problem:
+        return {'state': 'unavailable', 'reason': problem, 'user_id': user_id, 'movie_id': movie_id}
+    try:
+        bundle, manifest = _load_bundle(task_id)
+    except Exception as error:
+        return {'state': 'unavailable', 'reason': f'清洗数据不可用：{error}',
+                'user_id': user_id, 'movie_id': movie_id}
     user = bundle['users'].get(int(user_id))
     movie = bundle['movies'].get(int(movie_id))
     if user is None:
@@ -302,7 +356,8 @@ def classify_predict(user_id: int, movie_id: int, algo: str | None = None, times
     if timestamp is None:
         t_user_avg = stats['user_avg'].get(int(user_id), stats['global_avg'])
         t_movie_avg = stats['movie_avg'].get(int(movie_id), stats['global_avg'])
-        t_user_cnt = stats['user_cnt'].get(int(user_id), 0)
+        t_user_cnt = int(stats['user_cnt'].get(int(user_id), 0))
+        t_movie_cnt = int(stats['movie_cnt'].get(int(movie_id), 0))
         t_used = 'train_period_aggregate'
         t_value = None
     else:
@@ -320,13 +375,27 @@ def classify_predict(user_id: int, movie_id: int, algo: str | None = None, times
         t_user_avg = (u_sum / u_cnt) if u_cnt else stats['global_avg']
         t_movie_avg = (m_sum / m_cnt) if m_cnt else stats['global_avg']
         t_user_cnt = int(u_cnt)
+        t_movie_cnt = int(m_cnt)
         t_used = 'strict_before_timestamp'
         t_value = t
+
+    if t_user_cnt == 0:
+        when = '训练期' if timestamp is None else '该时刻之前'
+        return {'state': 'unavailable',
+                'reason': f'用户 {user_id} 在{when}无可用评分（历史不足或不存在），不生成预测',
+                'user_id': user_id, 'movie_id': movie_id, 'feature_time_mode': t_used}
+    if t_movie_cnt == 0:
+        when = '训练期' if timestamp is None else '该时刻之前'
+        return {'state': 'unavailable',
+                'reason': f'电影 {movie_id} 在{when}无可用评分（历史不足），不生成预测',
+                'user_id': user_id, 'movie_id': movie_id, 'feature_time_mode': t_used}
 
     x = vectorize_event(user, movie, stats, schema, t_user_avg, t_movie_avg, t_user_cnt)
     algos = list(models['classification'].keys()) if not algo else [algo]
     if algo and algo not in models['classification']:
         return {'state': 'unavailable', 'reason': f'未知分类算法 {algo}，可选：{list(models["classification"])}'}
+    if not algos:
+        return {'state': 'unavailable', 'reason': '分类模型文件缺失，无法预测'} 
 
     preds = []
     for name in algos:
@@ -358,7 +427,8 @@ def classify_predict(user_id: int, movie_id: int, algo: str | None = None, times
     }
 
 
-def cluster_lookup(user_id: int | None = None, algo: str | None = None, user_ids: list | None = None):
+def cluster_lookup(user_id: int | None = None, algo: str | None = None, user_ids: list | None = None,
+                   n_clusters: int | None = None):
     models = _ensure_models()
     if models is None:
         return {'state': 'unavailable', 'reason': '分析结果尚未生成'}
@@ -374,9 +444,30 @@ def cluster_lookup(user_id: int | None = None, algo: str | None = None, user_ids
     else:
         return {'state': 'unavailable', 'reason': '需要提供 user_id 或 user_ids'}
 
+    custom = n_clusters is not None
+    if custom:
+        try:
+            k = int(n_clusters)
+        except (TypeError, ValueError):
+            return {'state': 'unavailable', 'reason': f'簇数必须为整数：{n_clusters}'}
+        if not 2 <= k <= 12:
+            return {'state': 'unavailable', 'reason': f'簇数需在 2–12 之间，收到 {k}'}
+        profiles = _ensure_profiles()
+        if profiles is None:
+            return {'state': 'unavailable', 'reason': '训练期画像缺失，无法按指定簇数重算'}
+        meta = models['features']['stats'].get('profiles_meta') or {}
+        prof = {int(u): meta[str(int(u))] for u in profiles['user_ids'] if str(int(u)) in meta}
+        entries = {}
+        for name in algos:
+            entry = cluster_mod.fit_one(profiles['user_ids'], profiles['X'], prof, name, k)
+            entry['model_version'] = f"{models['report']['analysis_version']}-{name}-k{k}-ondemand"
+            entries[name] = entry
+    else:
+        entries = models['clustering']
+
     out = []
     for name in algos:
-        entry = models['clustering'][name]
+        entry = entries[name]
         rows = [cluster_mod.lookup_user(entry, uid) for uid in targets]
         out.append({
             'algo': entry['algo'],
@@ -394,6 +485,34 @@ def cluster_lookup(user_id: int | None = None, algo: str | None = None, user_ids
         'clean_version': models['report']['clean_version'],
         'algorithms': out,
         'compare': len(out) > 1,
+        'on_demand': custom,
+    }
+
+
+def profile_lookup(user_id: int):
+    models = _ensure_models()
+    if models is None:
+        return {'state': 'unavailable', 'reason': '分析结果尚未生成'}
+    profiles = _ensure_profiles()
+    if profiles is None:
+        return {'state': 'unavailable', 'reason': '训练期画像缺失'}
+    uids = [int(u) for u in profiles['user_ids']]
+    try:
+        idx = uids.index(int(user_id))
+    except ValueError:
+        return {'state': 'unavailable',
+                'reason': f'用户 {user_id} 不在训练期画像中（训练期评分不足或不存在）'}
+    meta = (models['features']['stats'].get('profiles_meta') or {}).get(str(int(user_id)), {})
+    names = list(profiles.get('dim_names') or [])
+    values = [float(v) for v in profiles['X'][idx]]
+    return {
+        'state': 'ok',
+        'user_id': int(user_id),
+        'analysis_version': models['report']['analysis_version'],
+        'rating_count': meta.get('rating_count'),
+        'avg_rating': meta.get('avg_rating'),
+        'top_genres': meta.get('top_genres') or [],
+        'dimensions': [{'name': n, 'value': v} for n, v in zip(names, values)],
     }
 
 

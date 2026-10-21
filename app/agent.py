@@ -50,9 +50,11 @@ TOOLS=[
           'timestamp':{'type':'integer','description':'可选。评分事件 Unix 时间戳；提供则只用该时刻之前历史'}},
          ['user_id','movie_id']),
     tool('cluster_users',
-         '查询用户群体归属。未指定算法时 K-Means 与层次聚类对照。可查单个 user_id 或 user_ids 列表。',
+         '查询用户群体归属。未指定算法时 K-Means 与层次聚类对照。可查单个 user_id 或 user_ids 列表；'
+         '可指定 n_clusters（2~12）按需重算，未指定则使用登记结果（k=6）。',
          {**ALGO_CLU,**USER,
-          'user_ids':{'type':'array','items':{'type':'integer'},'description':'可选，最多 50 个用户'}},
+          'user_ids':{'type':'array','items':{'type':'integer'},'description':'可选，最多 50 个用户'},
+          'n_clusters':{'type':'integer','description':'可选，簇数 2~12；指定则按需重算'}},
          []),
     tool('reduce_users',
          '用户画像降维坐标、信息保留与压缩前后聚类对照。未指定算法时 PCA 与 TruncatedSVD 对照。'
@@ -78,7 +80,7 @@ SYSTEM='''你是 MovieLens 数据治理与分析 Agent。用中文回答。
 
 【迭代二·分析】
 分类：预测评分是否 ≥4。算法 decision_tree / logistic_regression；用户未指定算法时调用 classify_high_rating 且不传 algo，以获得对照。
-聚类：kmeans / agglomerative；未指定则对照。
+聚类：kmeans / agglomerative；未指定则对照。可指定 n_clusters（2~12）按需重算；未指定使用登记结果（k=6）。
 降维：pca / truncated_svd；未指定则对照，并说明信息保留与聚类对照指标。用户可指定目标维数、信息保留阈值或对照聚类算法与簇数；未指定时使用登记结果（8 维 + KMeans k=6）。
 若分析未训练，先说明并询问是否 train_analysis；不要编造指标。
 未知 UserID/MovieID、历史不足、模型缺失时如实返回工具中的 unavailable 原因。
@@ -112,6 +114,20 @@ def _start_train(clean_task_id=None):
     threading.Thread(target=work,daemon=True).start()
     return {'state':'started','message':'已在后台开始训练分析模型，请稍后 get_analysis_status / get_analysis_report。'}
 
+def analysis_state():
+    st = analysis.analysis_status()
+    if _TRAIN_STATE['running']:
+        st = {**st, 'training': 'running'}
+    elif _TRAIN_STATE['error']:
+        st = {**st, 'training': 'failed', 'training_error': _TRAIN_STATE['error']}
+    elif _TRAIN_STATE['result']:
+        st = {**st, 'training': 'completed', 'last_train': {
+            'analysis_version': _TRAIN_STATE['result'].get('analysis_version'),
+            'state': _TRAIN_STATE['result'].get('state'),
+            'reason': _TRAIN_STATE['result'].get('reason')}}
+    return st
+
+
 def dispatch(name,args,request):
     if name=='start_pipeline':
         if args: raise ValueError('仅支持登记的默认配置')
@@ -121,16 +137,7 @@ def dispatch(name,args,request):
     if name=='train_analysis':
         return _start_train(args.get('clean_task_id'))
     if name=='get_analysis_status':
-        st=analysis.analysis_status()
-        if _TRAIN_STATE['running']:
-            st={**st,'training':'running'}
-        elif _TRAIN_STATE['error']:
-            st={**st,'training':'failed','training_error':_TRAIN_STATE['error']}
-        elif _TRAIN_STATE['result']:
-            st={**st,'training':'completed','last_train':{
-                'analysis_version':_TRAIN_STATE['result'].get('analysis_version'),
-                'state':_TRAIN_STATE['result'].get('state')}}
-        return st
+        return analysis_state()
     if name=='get_analysis_report':
         return analysis.get_report()
     if name=='classify_high_rating':
@@ -139,7 +146,8 @@ def dispatch(name,args,request):
             algo=args.get('algo'), timestamp=args.get('timestamp'))
     if name=='cluster_users':
         return analysis.cluster_lookup(
-            user_id=args.get('user_id'), algo=args.get('algo'), user_ids=args.get('user_ids'))
+            user_id=args.get('user_id'), algo=args.get('algo'),
+            user_ids=args.get('user_ids'), n_clusters=args.get('n_clusters'))
     if name=='reduce_users':
         return analysis.reduce_lookup(
             user_ids=args.get('user_ids'), algo=args.get('algo'), limit=args.get('limit') or 80,

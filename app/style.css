@@ -34,3 +34,13 @@ td code{font:11px/1.5 Consolas,monospace;background:#eef2ec;padding:1px 5px;bord
 #analysis-overview p.fine{min-width:0}
 .bubble code,.fine code{font-family:Consolas,monospace}
 footer{text-align:center;color:var(--muted);font-size:11px;padding:12px 20px 30px}#events{overflow:auto}@media(max-width:1050px){.layout{grid-template-columns:310px minmax(0,1fr)}.scores{grid-template-columns:repeat(3,1fr)}.hero-note{display:none}}@media(max-width:760px){header{padding:0 20px}.layout{display:block}.conversation{position:static}.scores{grid-template-columns:repeat(2,1fr)}h1{font-size:30px}.tag{font-size:10px}.section-head{flex-wrap:wrap}.card{padding:18px}main{padding:20px 15px}.brand{font-size:17px}header>.tag:nth-child(2){display:none}}
+.algo-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.algo-head h3{margin:0}
+.algo-head .ghost{font-size:12px;padding:6px 12px;height:30px;white-space:nowrap}
+p.explain{background:#f7f9f4;border-left:3px solid var(--green);padding:8px 10px;border-radius:0 6px 6px 0;font-size:13px;line-height:1.6;margin:8px 0}
+.profile{margin-top:10px;border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.profile summary{cursor:pointer;font-size:13px;color:var(--green);font-weight:600}
+.profile .scroll{max-height:260px;overflow:auto;margin-top:6px}
+.profile table{min-width:0;font-size:12px}
+.profile th,.profile td{padding:4px 8px}
+

@@ -71,54 +71,51 @@ def _summaries(uids, labels, profiles, n_clusters):
     return summaries
 
 
-def train_clusters(uids, X, profiles, n_clusters=6):
+def fit_one(uids, X, profiles, algo, n_clusters=6):
+    """Fit one clustering algorithm; used for registered training and on-demand k."""
     scaler = StandardScaler()
     Xs = scaler.fit_transform(X)
-    results = {}
-
     t0 = time.perf_counter()
-    km = KMeans(n_clusters=n_clusters, random_state=42, n_init=10)
-    lab_km = km.fit_predict(Xs)
+    if algo == 'kmeans':
+        model = KMeans(n_clusters=n_clusters, random_state=42, n_init=10)
+        labels = model.fit_predict(Xs)
+        params = {'n_clusters': n_clusters, 'random_state': 42, 'n_init': 10}
+        display_name = 'K-Means'
+    elif algo == 'agglomerative':
+        # Agglomerative on subsampled fit then nearest centroid assign for all users
+        max_fit = min(len(Xs), 2500)
+        rng = np.random.default_rng(42)
+        fit_idx = rng.choice(len(Xs), max_fit, replace=False) if len(Xs) > max_fit else np.arange(len(Xs))
+        agg = AgglomerativeClustering(n_clusters=n_clusters, linkage='ward')
+        lab_fit = agg.fit_predict(Xs[fit_idx])
+        # centroids from fit subset
+        cents = np.vstack([Xs[fit_idx][lab_fit == k].mean(axis=0) for k in range(n_clusters)])
+        # assign all by nearest centroid
+        d = ((Xs[:, None, :] - cents[None, :, :]) ** 2).sum(axis=2)
+        labels = d.argmin(axis=1)
+        model = {'centroids': cents, 'n_clusters': n_clusters}
+        params = {'n_clusters': n_clusters, 'linkage': 'ward', 'fit_subsample': int(max_fit)}
+        display_name = '层次聚类(Ward)'
+    else:
+        raise ValueError(f'未知聚类算法 {algo}')
     sec = time.perf_counter() - t0
-    results['kmeans'] = {
-        'algo': 'kmeans',
-        'display_name': 'K-Means',
-        'model': km,
+    return {
+        'algo': algo,
+        'display_name': display_name,
+        'model': model,
         'scaler': scaler,
-        'params': {'n_clusters': n_clusters, 'random_state': 42, 'n_init': 10},
-        'labels': {int(u): int(l) for u, l in zip(uids, lab_km)},
-        'summaries': _summaries(uids, lab_km, profiles, n_clusters),
-        'metrics': _cluster_metrics(Xs, lab_km),
+        'params': params,
+        'labels': {int(u): int(l) for u, l in zip(uids, labels)},
+        'summaries': _summaries(uids, labels, profiles, n_clusters),
+        'metrics': _cluster_metrics(Xs, labels),
         'train_seconds': round(sec, 3),
         'supports_noise': False,
     }
 
-    # Agglomerative on subsampled fit then nearest centroid assign for all users
-    t0 = time.perf_counter()
-    max_fit = min(len(Xs), 2500)
-    rng = np.random.default_rng(42)
-    fit_idx = rng.choice(len(Xs), max_fit, replace=False) if len(Xs) > max_fit else np.arange(len(Xs))
-    agg = AgglomerativeClustering(n_clusters=n_clusters, linkage='ward')
-    lab_fit = agg.fit_predict(Xs[fit_idx])
-    # centroids from fit subset
-    cents = np.vstack([Xs[fit_idx][lab_fit == k].mean(axis=0) for k in range(n_clusters)])
-    # assign all by nearest centroid
-    d = ((Xs[:, None, :] - cents[None, :, :]) ** 2).sum(axis=2)
-    lab_all = d.argmin(axis=1)
-    sec = time.perf_counter() - t0
-    results['agglomerative'] = {
-        'algo': 'agglomerative',
-        'display_name': '层次聚类(Ward)',
-        'model': {'centroids': cents, 'n_clusters': n_clusters},
-        'scaler': scaler,
-        'params': {'n_clusters': n_clusters, 'linkage': 'ward', 'fit_subsample': int(max_fit)},
-        'labels': {int(u): int(l) for u, l in zip(uids, lab_all)},
-        'summaries': _summaries(uids, lab_all, profiles, n_clusters),
-        'metrics': _cluster_metrics(Xs, lab_all),
-        'train_seconds': round(sec, 3),
-        'supports_noise': False,
-    }
-    return results
+
+def train_clusters(uids, X, profiles, n_clusters=6):
+    return {name: fit_one(uids, X, profiles, name, n_clusters)
+            for name in ('kmeans', 'agglomerative')}
 
 
 def lookup_user(entry, user_id: int):

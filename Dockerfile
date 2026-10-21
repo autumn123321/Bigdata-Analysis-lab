@@ -3,7 +3,7 @@ FROM eclipse-temurin:11-jre-jammy@sha256:68607af464c53b34d7dd3ee25697d53531ec46a
 USER root
 ENV PIP_BREAK_SYSTEM_PACKAGES=1
 RUN apt-get update && apt-get install -y --no-install-recommends python3 python3-pip ca-certificates procps \
- && pip3 install --no-cache-dir "numpy>=1.24" "scikit-learn>=1.3" joblib \
+ && pip3 install --no-cache-dir "numpy==2.2.6" "scikit-learn==1.7.2" "joblib==1.6.0" \
  && rm -rf /var/lib/apt/lists/*
 COPY --from=hadoop /opt/hadoop /opt/hadoop
 ENV HADOOP_HOME=/opt/hadoop HADOOP_MAPRED_HOME=/opt/hadoop HADOOP_COMMON_HOME=/opt/hadoop HADOOP_HDFS_HOME=/opt/hadoop HADOOP_YARN_HOME=/opt/hadoop
