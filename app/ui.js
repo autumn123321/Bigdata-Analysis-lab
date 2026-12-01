@@ -104,6 +104,7 @@ function switchView(name){
   document.querySelectorAll('[data-view]').forEach(s=>{s.hidden=s.dataset.view!==name});
   $('tab-clean').classList.toggle('active',name==='clean');
   $('tab-analysis').classList.toggle('active',name==='analysis');
+  $('tab-graph').classList.toggle('active',name==='graph');
 }
 function downloadJSON(obj,name){
   if(!obj){bubble('暂无可下载结果，请先执行对应查询。');return}
@@ -310,6 +311,7 @@ async function send(text,automatic=false){
         switchView('analysis');
         await refreshAnalysis();
       }
+      if(r.graph_results?.length) await graphChatResults(r.graph_results);
     }
   }catch(e){if(e.name!=='AbortError') bubble(e.message,'error')}
   finally{setBusy(false);await refresh()}

@@ -5,6 +5,7 @@ import threading
 import urllib.error
 import urllib.request
 import pipeline
+import graph_api
 from ml import registry as analysis
 
 def settings():
@@ -14,7 +15,10 @@ def settings():
         for line in path.read_text(encoding='utf-8-sig').splitlines():
             if '=' in line and not line.lstrip().startswith('#'):
                 key,value=line.split('=',1); values[key.strip()]=value.strip().strip('"').strip("'")
-    return {k:os.environ.get(k) or values.get(k,'') for k in ('LLM_BASE_URL','LLM_MODEL','LLM_API_KEY')}
+    config = {k:os.environ.get(k) or values.get(k,'') for k in ('LLM_BASE_URL','LLM_MODEL','LLM_API_KEY')}
+    if (os.environ.get('LLM_DISABLE_THINKING') or values.get('LLM_DISABLE_THINKING')) == '1':
+        config['LLM_DISABLE_THINKING'] = '1'
+    return config
 
 def tool(name,description,properties=None,required=None):
     return {'type':'function','function':{'name':name,'description':description,
@@ -71,6 +75,9 @@ TOOLS=[
          []),
 ]
 
+TOOLS.extend(graph_api.schemas(tool))
+GRAPH_NAMES = {entry['function']['name'] for entry in graph_api.schemas(tool)}
+
 SYSTEM='''你是 MovieLens 数据治理与分析 Agent。用中文回答。
 必须根据工具实际结果陈述事实，不编造分数、预测、群体或任务成功。
 
@@ -85,7 +92,12 @@ SYSTEM='''你是 MovieLens 数据治理与分析 Agent。用中文回答。
 若分析未训练，先说明并询问是否 train_analysis；不要编造指标。
 未知 UserID/MovieID、历史不足、模型缺失时如实返回工具中的 unavailable 原因。
 
-回答具体数字时带上 model_version / analysis_version / clean_version 或任务标识。区分预测、统计描述与可验证结论。'''
+【迭代三·图谱】用 graph_status 查构建状态，用户要求构建时用 build_graph。查实体、评分和来源用 explore_graph。
+请求推荐时必须实际调用 recommend_content 和 recommend_item_cf；社区调用 community_kmeans 和 community_ward；
+链接排名调用 link_pagerank 和 link_random_walk。用户点名一种时仅运行所选算法。每对工具传入相同目标、范围与排除条件，
+恐怖片对应 Horror。追问要沿用上文的用户、范围和图谱版本；数据不可用时说明原因。仅比较同一 graph_version 的结果。
+每个算法点出一项结果及证据、指标与局限。以工具结果卡展示完整名单。链接分数表示访问概率。
+回答具体数字时带上 graph_version / model_version / analysis_version / clean_version 或任务标识。区分预测、统计描述与可验证结论。'''
 
 CHAT_CANCEL=threading.Event()
 _TRAIN_LOCK=threading.Lock()
@@ -129,6 +141,8 @@ def analysis_state():
 
 
 def dispatch(name,args,request):
+    if name in GRAPH_NAMES:
+        return graph_api.invoke(name,args)
     if name=='start_pipeline':
         if args: raise ValueError('仅支持登记的默认配置')
         return pipeline.launch(request)
@@ -187,9 +201,12 @@ def chat(messages,request,current_task=None):
                 return {'reply':'已暂停。Hadoop 任务 '+new_task+' 已请求停止，请以右侧任务状态为准。',
                         'messages':working[1:],'trace':trace,'task_id':new_task}
             raise ChatCancelled('用户已暂停当前对话请求')
-        body=json.dumps({'model':cfg['LLM_MODEL'],'messages':working,'tools':TOOLS,
-                         'tool_choice':'none' if finish_turn or step==7 else 'auto',
-                         'max_tokens':4096},ensure_ascii=False).encode('utf-8')
+        payload = {'model':cfg['LLM_MODEL'],'messages':working,'tools':TOOLS,
+                   'tool_choice':'none' if finish_turn or step==7 else 'auto',
+                   'max_tokens':4096}
+        if cfg.get('LLM_DISABLE_THINKING') == '1':
+            payload['thinking'] = {'type':'disabled'}
+        body=json.dumps(payload,ensure_ascii=False).encode('utf-8')
         req=urllib.request.Request(cfg['LLM_BASE_URL'].rstrip('/')+'/chat/completions',data=body,
            headers={'Authorization':'Bearer '+cfg['LLM_API_KEY'],'Content-Type':'application/json'})
         try:
@@ -230,6 +247,8 @@ def chat(messages,request,current_task=None):
             except Exception as e: evidence={'error':str(e)}
             # trim huge payloads for model context
             evidence_for_model=evidence
+            if name in GRAPH_NAMES:
+                evidence_for_model=graph_api.model_view(name,evidence)
             if isinstance(evidence,dict) and name=='get_analysis_report':
                 evidence_for_model={k:evidence[k] for k in evidence if k not in ('clustering',)}
                 if 'clustering' in evidence:

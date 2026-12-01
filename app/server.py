@@ -14,6 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import agent
 import pipeline
+import graph_api
 from ml import registry as analysis
 
 SESSIONS=pipeline.ROOT/'runtime/sessions'; SESSIONS.mkdir(exist_ok=True)
@@ -36,6 +37,8 @@ class Handler(BaseHTTPRequestHandler):
                                   'analysis':a,
                                   'rules':json.loads((pipeline.ROOT/'config/rules.json').read_text())})
             if path=='/api/tasks': return self.json(pipeline.tasks())
+            if path=='/api/graph/status':
+                return self.json(graph_api.invoke('graph_status',{}))
             if path=='/api/task': return self.json(pipeline.status(query['id'][0]))
             if path=='/api/report':
                 p=pipeline.run_path(query['id'][0])/'report.json'
@@ -105,7 +108,7 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_header('Content-Disposition','attachment; filename="'+p.name+'"'); self.end_headers()
                 self.wfile.write(p.read_bytes())
                 return
-            if path not in ('/','/index.html','/style.css','/ui.js'): return self.json({'error':'Not found'},404)
+            if path not in ('/','/index.html','/style.css','/ui.js','/graph.js'): return self.json({'error':'Not found'},404)
             p=Path(__file__).parent/('index.html' if path=='/' else path[1:])
             self.send_response(200); self.send_header('Content-Type',(mimetypes.guess_type(str(p))[0] or 'text/plain')+'; charset=utf-8')
             self.send_header('Cache-Control','no-cache')
@@ -120,6 +123,10 @@ class Handler(BaseHTTPRequestHandler):
             length=int(self.headers.get('Content-Length','0'))
             if length>64000: return self.json({'error':'请求过长'},413)
             data=json.loads(self.rfile.read(length) or b'{}')
+            if self.path=='/api/graph/tool':
+                name=data.get('tool')
+                if name not in agent.GRAPH_NAMES: return self.json({'error':'未登记的图谱工具'},400)
+                return self.json(graph_api.invoke(name,data.get('args',{})))
             if self.path=='/api/run': return self.json(pipeline.launch('Direct integration tool invocation'))
             if self.path=='/api/analysis/train':
                 return self.json(agent.dispatch('train_analysis',{
@@ -143,12 +150,19 @@ class Handler(BaseHTTPRequestHandler):
                 result=agent.chat(history['messages'],request,data.get('task_id'))
                 pipeline.dump(p,{'messages':result['messages'],'trace':history['trace']+result['trace']})
                 return self.json({'reply':result['reply'],'session_id':session,'task_id':result['task_id'],
-                                  'tools':[x['tool'] for x in result['trace']]})
+                                  'tools':[x['tool'] for x in result['trace']],
+                                  'graph_results':[{'tool':x['tool'],'result':x['result']} for x in result['trace']
+                                                   if x['tool'] in agent.GRAPH_NAMES]})
             except agent.ChatCancelled as e:
                 return self.json({'reply':str(e),'session_id':session,'task_id':data.get('task_id'),'tools':[],'cancelled':True})
             finally: CHAT_LOCK.release()
         except Exception as e: self.json({'error':str(e)},503)
 
 if __name__=='__main__':
+    import argparse
+    parser=argparse.ArgumentParser()
+    parser.add_argument('--bind',default='0.0.0.0')
+    parser.add_argument('--port',type=int,default=8765)
+    options=parser.parse_args()
     pipeline.recover()
-    ThreadingHTTPServer(('0.0.0.0',8765),Handler).serve_forever()
+    ThreadingHTTPServer((options.bind,options.port),Handler).serve_forever()

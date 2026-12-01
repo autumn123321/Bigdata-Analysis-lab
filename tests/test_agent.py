@@ -34,6 +34,18 @@ class AgentTests(unittest.TestCase):
             self.assertIn('ml1m-conservative-v1',sent['messages'][-1]['content'])
             self.assertEqual(result['trace'][0]['tool'],'get_rules')
 
+    def test_non_thinking_mode_is_sent_on_every_tool_round(self):
+        cfg={'LLM_BASE_URL':'https://example.invalid/v1','LLM_MODEL':'test','LLM_API_KEY':'test',
+             'LLM_DISABLE_THINKING':'1'}
+        first=Response({'role':'assistant','content':None,'tool_calls':[{'id':'call-1','type':'function',
+                        'function':{'name':'get_rules','arguments':'{}'}}]})
+        second=Response({'role':'assistant','content':'Test response'})
+        with patch.object(agent,'settings',return_value=cfg),patch.object(
+                agent.urllib.request,'urlopen',side_effect=[first,second]) as api:
+            agent.chat([],'读取默认规则')
+        payloads=[json.loads(call.args[0].data) for call in api.call_args_list]
+        self.assertEqual([p['thinking'] for p in payloads],[{'type':'disabled'},{'type':'disabled'}])
+
     def test_unregistered_tool_rejected(self):
         cfg={'LLM_BASE_URL':'https://example.invalid/v1','LLM_MODEL':'test','LLM_API_KEY':'test-only'}
         first=Response({'role':'assistant','content':None,'tool_calls':[{'id':'call-1','type':'function',

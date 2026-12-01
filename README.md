@@ -1,4 +1,13 @@
-# MovieLens 1M 治理与分析 Agent · 迭代一 / 迭代二
+# MovieLens 1M 治理与分析 Agent · 迭代一至三
+
+## 迭代三网站与现场演示
+
+在项目目录运行 `python scripts/start_graph.py`，打开终端打印的网址（默认 http://127.0.0.1:8766）。现有清洗与模型快照通过校验后，网站默认打开「知识图谱 · 迭代三」。按用户 344 查看评分边，再依次运行推荐、社区和链接排名。右侧表单直接在本机计算，左侧 Agent 使用项目配置的模型服务。
+
+- [新增功能、算法与真实实验结果](docs/迭代三实现与实验记录.md)
+- [现场演示顺序、可复制的提问与答辩讲稿](docs/迭代三演示与答辩指南.md)
+
+运行 `python scripts/graph_demo.py --package` 可以复现三组双算法对照，并在 `deliverables/` 生成包含本轮源码、文档和结果的提交包。若本机还没有前两轮快照，先按下文完成清洗和分析训练。
 
 本系统使用 **HDFS + YARN + Hadoop Streaming** 真实执行 MovieLens 三表检查、清洗和清洗前后五维评分；迭代二在清洗快照与 `T1/T2` 之上增加 **分类 / 聚类 / 降维**（各两种算法），封装为 Agent 可独立调用的工具。前端为 HTML/CSS/JavaScript。分析训练依赖本机或容器内的 `numpy` / `scikit-learn` / `joblib`。
 
@@ -20,7 +29,15 @@ LLM_API_KEY=你的密钥
 
 服务需兼容 **Chat Completions 的 tools / tool_calls**，仅支持普通文本对话但不支持工具调用的接口不满足要求。密钥不进入前端、镜像或提交包。后端每次请求重新读取 `.env`，修改后通常不需重启；若编辑器替换文件导致挂载未更新，请重新创建容器。
 
-本机已验证的配置组合为 LongCat-2.0，基础地址 `https://api.longcat.chat/openai`。实际鉴权信息仅保存在本机 `.env`，请勿复制到提交文档。该组合以真实调用结果为准，不要求为所有服务统一添加 `/v1`。
+本机演示使用 DeepSeek 的 OpenAI 兼容接口。将以下非密钥配置填入 `.env`，并把自己的密钥填到 `LLM_API_KEY`。需要切换到 Pro 时，将 `LLM_MODEL` 改为 `deepseek-v4-pro`。
+
+```dotenv
+LLM_BASE_URL=https://api.deepseek.com
+LLM_MODEL=deepseek-flash
+LLM_DISABLE_THINKING=1
+```
+
+`LLM_DISABLE_THINKING=1` 让 DeepSeek 在非思考模式下运行工具调用。其他兼容服务可将此项留空。
 
 4. 在 lab2 目录打开 PowerShell：
 
