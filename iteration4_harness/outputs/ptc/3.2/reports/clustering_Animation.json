@@ -1,0 +1,367 @@
+{
+  "task_type": "clustering",
+  "genre": "Animation",
+  "status": "completed",
+  "reason": "",
+  "clean_version": "clean-ed542a74c2137ce4",
+  "T1": 978307199,
+  "seed": 42,
+  "params": {
+    "init": "k-means++",
+    "random_state": 42,
+    "n_init": 20,
+    "max_iter": 300,
+    "tol": 0.0001,
+    "algorithm": "lloyd"
+  },
+  "counts": {
+    "fit": 802,
+    "val": 195,
+    "test": 246
+  },
+  "candidates": [
+    {
+      "k": 2,
+      "val_unique_clusters": 2,
+      "val_silhouette": 0.202878
+    },
+    {
+      "k": 3,
+      "val_unique_clusters": 3,
+      "val_silhouette": 0.20549
+    },
+    {
+      "k": 4,
+      "val_unique_clusters": 4,
+      "val_silhouette": 0.222604
+    },
+    {
+      "k": 5,
+      "val_unique_clusters": 5,
+      "val_silhouette": 0.172777
+    },
+    {
+      "k": 6,
+      "val_unique_clusters": 6,
+      "val_silhouette": 0.17377
+    }
+  ],
+  "selected_k": 4,
+  "val_silhouette": 0.222604,
+  "test_metrics": {
+    "test_silhouette": 0.225707,
+    "mean_sq_centroid_dist": 0.01383
+  },
+  "cluster_profiles": [
+    {
+      "cluster": 0,
+      "test_count": 116,
+      "test_ratio": 0.471545,
+      "top3_genres": [
+        {
+          "genre": "Drama",
+          "weight": 0.229538
+        },
+        {
+          "genre": "Comedy",
+          "weight": 0.1653
+        },
+        {
+          "genre": "Romance",
+          "weight": 0.082812
+        }
+      ]
+    },
+    {
+      "cluster": 1,
+      "test_count": 86,
+      "test_ratio": 0.349593,
+      "top3_genres": [
+        {
+          "genre": "Action",
+          "weight": 0.150223
+        },
+        {
+          "genre": "Comedy",
+          "weight": 0.139208
+        },
+        {
+          "genre": "Drama",
+          "weight": 0.111534
+        }
+      ]
+    },
+    {
+      "cluster": 2,
+      "test_count": 27,
+      "test_ratio": 0.109756,
+      "top3_genres": [
+        {
+          "genre": "Comedy",
+          "weight": 0.312917
+        },
+        {
+          "genre": "Drama",
+          "weight": 0.135584
+        },
+        {
+          "genre": "Romance",
+          "weight": 0.098092
+        }
+      ]
+    },
+    {
+      "cluster": 3,
+      "test_count": 17,
+      "test_ratio": 0.069106,
+      "top3_genres": [
+        {
+          "genre": "Children's",
+          "weight": 0.184886
+        },
+        {
+          "genre": "Comedy",
+          "weight": 0.156415
+        },
+        {
+          "genre": "Animation",
+          "weight": 0.145089
+        }
+      ]
+    }
+  ],
+  "spot_check": {
+    "sampled_count": 32,
+    "review_count": 0,
+    "worst_user": {
+      "user_id": 4354,
+      "silhouette": 0.0465
+    },
+    "sampled_users": [
+      {
+        "user_id": 62,
+        "cluster": 0,
+        "centroid_distance": 0.065158,
+        "silhouette": 0.48691,
+        "needs_review": false
+      },
+      {
+        "user_id": 284,
+        "cluster": 1,
+        "centroid_distance": 0.038353,
+        "silhouette": 0.365796,
+        "needs_review": false
+      },
+      {
+        "user_id": 500,
+        "cluster": 3,
+        "centroid_distance": 0.137668,
+        "silhouette": 0.104728,
+        "needs_review": false
+      },
+      {
+        "user_id": 705,
+        "cluster": 1,
+        "centroid_distance": 0.168392,
+        "silhouette": 0.283792,
+        "needs_review": false
+      },
+      {
+        "user_id": 882,
+        "cluster": 1,
+        "centroid_distance": 0.261392,
+        "silhouette": 0.247631,
+        "needs_review": false
+      },
+      {
+        "user_id": 1224,
+        "cluster": 0,
+        "centroid_distance": 0.070968,
+        "silhouette": 0.491701,
+        "needs_review": false
+      },
+      {
+        "user_id": 1343,
+        "cluster": 0,
+        "centroid_distance": 0.12066,
+        "silhouette": 0.106451,
+        "needs_review": false
+      },
+      {
+        "user_id": 1577,
+        "cluster": 0,
+        "centroid_distance": 0.075402,
+        "silhouette": 0.33613,
+        "needs_review": false
+      },
+      {
+        "user_id": 1764,
+        "cluster": 1,
+        "centroid_distance": 0.110189,
+        "silhouette": 0.333929,
+        "needs_review": false
+      },
+      {
+        "user_id": 1988,
+        "cluster": 0,
+        "centroid_distance": 0.106894,
+        "silhouette": 0.38956,
+        "needs_review": false
+      },
+      {
+        "user_id": 2223,
+        "cluster": 1,
+        "centroid_distance": 0.058935,
+        "silhouette": 0.333767,
+        "needs_review": false
+      },
+      {
+        "user_id": 2619,
+        "cluster": 0,
+        "centroid_distance": 0.07717,
+        "silhouette": 0.356192,
+        "needs_review": false
+      },
+      {
+        "user_id": 2793,
+        "cluster": 0,
+        "centroid_distance": 0.059649,
+        "silhouette": 0.37852,
+        "needs_review": false
+      },
+      {
+        "user_id": 2999,
+        "cluster": 3,
+        "centroid_distance": 0.211011,
+        "silhouette": 0.307051,
+        "needs_review": false
+      },
+      {
+        "user_id": 3159,
+        "cluster": 0,
+        "centroid_distance": 0.077832,
+        "silhouette": 0.277155,
+        "needs_review": false
+      },
+      {
+        "user_id": 3380,
+        "cluster": 0,
+        "centroid_distance": 0.065035,
+        "silhouette": 0.47825,
+        "needs_review": false
+      },
+      {
+        "user_id": 3562,
+        "cluster": 0,
+        "centroid_distance": 0.081863,
+        "silhouette": 0.24352,
+        "needs_review": false
+      },
+      {
+        "user_id": 3770,
+        "cluster": 0,
+        "centroid_distance": 0.126891,
+        "silhouette": 0.111521,
+        "needs_review": false
+      },
+      {
+        "user_id": 3910,
+        "cluster": 1,
+        "centroid_distance": 0.088856,
+        "silhouette": 0.135969,
+        "needs_review": false
+      },
+      {
+        "user_id": 4082,
+        "cluster": 0,
+        "centroid_distance": 0.161004,
+        "silhouette": 0.227167,
+        "needs_review": false
+      },
+      {
+        "user_id": 4354,
+        "cluster": 1,
+        "centroid_distance": 0.098771,
+        "silhouette": 0.0465,
+        "needs_review": false
+      },
+      {
+        "user_id": 4561,
+        "cluster": 0,
+        "centroid_distance": 0.119969,
+        "silhouette": 0.192405,
+        "needs_review": false
+      },
+      {
+        "user_id": 4726,
+        "cluster": 0,
+        "centroid_distance": 0.068715,
+        "silhouette": 0.44587,
+        "needs_review": false
+      },
+      {
+        "user_id": 4888,
+        "cluster": 0,
+        "centroid_distance": 0.089165,
+        "silhouette": 0.411085,
+        "needs_review": false
+      },
+      {
+        "user_id": 5006,
+        "cluster": 0,
+        "centroid_distance": 0.235621,
+        "silhouette": 0.077784,
+        "needs_review": false
+      },
+      {
+        "user_id": 5165,
+        "cluster": 0,
+        "centroid_distance": 0.15736,
+        "silhouette": 0.144453,
+        "needs_review": false
+      },
+      {
+        "user_id": 5300,
+        "cluster": 0,
+        "centroid_distance": 0.135049,
+        "silhouette": 0.062568,
+        "needs_review": false
+      },
+      {
+        "user_id": 5468,
+        "cluster": 0,
+        "centroid_distance": 0.083345,
+        "silhouette": 0.339984,
+        "needs_review": false
+      },
+      {
+        "user_id": 5574,
+        "cluster": 1,
+        "centroid_distance": 0.158645,
+        "silhouette": 0.182805,
+        "needs_review": false
+      },
+      {
+        "user_id": 5678,
+        "cluster": 1,
+        "centroid_distance": 0.122218,
+        "silhouette": 0.080665,
+        "needs_review": false
+      },
+      {
+        "user_id": 5794,
+        "cluster": 2,
+        "centroid_distance": 0.108089,
+        "silhouette": 0.350353,
+        "needs_review": false
+      },
+      {
+        "user_id": 6030,
+        "cluster": 1,
+        "centroid_distance": 0.232953,
+        "silhouette": 0.298209,
+        "needs_review": false
+      }
+    ]
+  }
+}

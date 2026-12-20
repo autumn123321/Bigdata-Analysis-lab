@@ -1,0 +1,348 @@
+{
+  "task_type": "clustering",
+  "genre": "Horror",
+  "status": "completed",
+  "reason": "",
+  "clean_version": "clean-ed542a74c2137ce4",
+  "T1": 978307199,
+  "seed": 42,
+  "params": {
+    "init": "k-means++",
+    "random_state": 42,
+    "n_init": 20,
+    "max_iter": 300,
+    "tol": 0.0001,
+    "algorithm": "lloyd"
+  },
+  "counts": {
+    "fit": 1000,
+    "val": 244,
+    "test": 300
+  },
+  "candidates": [
+    {
+      "k": 2,
+      "val_unique_clusters": 2,
+      "val_silhouette": 0.227825
+    },
+    {
+      "k": 3,
+      "val_unique_clusters": 3,
+      "val_silhouette": 0.247195
+    },
+    {
+      "k": 4,
+      "val_unique_clusters": 4,
+      "val_silhouette": 0.191451
+    },
+    {
+      "k": 5,
+      "val_unique_clusters": 5,
+      "val_silhouette": 0.181378
+    },
+    {
+      "k": 6,
+      "val_unique_clusters": 6,
+      "val_silhouette": 0.176578
+    }
+  ],
+  "selected_k": 3,
+  "val_silhouette": 0.247195,
+  "test_metrics": {
+    "test_silhouette": 0.287225,
+    "mean_sq_centroid_dist": 0.017691
+  },
+  "cluster_profiles": [
+    {
+      "cluster": 0,
+      "test_count": 186,
+      "test_ratio": 0.62,
+      "top3_genres": [
+        {
+          "genre": "Drama",
+          "weight": 0.206792
+        },
+        {
+          "genre": "Comedy",
+          "weight": 0.171602
+        },
+        {
+          "genre": "Action",
+          "weight": 0.09091
+        }
+      ]
+    },
+    {
+      "cluster": 1,
+      "test_count": 101,
+      "test_ratio": 0.336667,
+      "top3_genres": [
+        {
+          "genre": "Action",
+          "weight": 0.184943
+        },
+        {
+          "genre": "Sci-Fi",
+          "weight": 0.134216
+        },
+        {
+          "genre": "Thriller",
+          "weight": 0.113744
+        }
+      ]
+    },
+    {
+      "cluster": 2,
+      "test_count": 13,
+      "test_ratio": 0.043333,
+      "top3_genres": [
+        {
+          "genre": "Horror",
+          "weight": 0.312789
+        },
+        {
+          "genre": "Comedy",
+          "weight": 0.11357
+        },
+        {
+          "genre": "Thriller",
+          "weight": 0.113099
+        }
+      ]
+    }
+  ],
+  "spot_check": {
+    "sampled_count": 32,
+    "review_count": 0,
+    "worst_user": {
+      "user_id": 4133,
+      "silhouette": 0.058998
+    },
+    "sampled_users": [
+      {
+        "user_id": 34,
+        "cluster": 0,
+        "centroid_distance": 0.243417,
+        "silhouette": 0.284802,
+        "needs_review": false
+      },
+      {
+        "user_id": 192,
+        "cluster": 0,
+        "centroid_distance": 0.077525,
+        "silhouette": 0.342225,
+        "needs_review": false
+      },
+      {
+        "user_id": 520,
+        "cluster": 0,
+        "centroid_distance": 0.103983,
+        "silhouette": 0.381599,
+        "needs_review": false
+      },
+      {
+        "user_id": 661,
+        "cluster": 1,
+        "centroid_distance": 0.131621,
+        "silhouette": 0.119217,
+        "needs_review": false
+      },
+      {
+        "user_id": 832,
+        "cluster": 0,
+        "centroid_distance": 0.346741,
+        "silhouette": 0.196326,
+        "needs_review": false
+      },
+      {
+        "user_id": 1077,
+        "cluster": 0,
+        "centroid_distance": 0.120565,
+        "silhouette": 0.374293,
+        "needs_review": false
+      },
+      {
+        "user_id": 1259,
+        "cluster": 1,
+        "centroid_distance": 0.106147,
+        "silhouette": 0.337022,
+        "needs_review": false
+      },
+      {
+        "user_id": 1343,
+        "cluster": 0,
+        "centroid_distance": 0.103856,
+        "silhouette": 0.387909,
+        "needs_review": false
+      },
+      {
+        "user_id": 1705,
+        "cluster": 0,
+        "centroid_distance": 0.151467,
+        "silhouette": 0.307427,
+        "needs_review": false
+      },
+      {
+        "user_id": 1916,
+        "cluster": 0,
+        "centroid_distance": 0.166403,
+        "silhouette": 0.43311,
+        "needs_review": false
+      },
+      {
+        "user_id": 2060,
+        "cluster": 0,
+        "centroid_distance": 0.111763,
+        "silhouette": 0.11596,
+        "needs_review": false
+      },
+      {
+        "user_id": 2223,
+        "cluster": 1,
+        "centroid_distance": 0.120879,
+        "silhouette": 0.108613,
+        "needs_review": false
+      },
+      {
+        "user_id": 2466,
+        "cluster": 1,
+        "centroid_distance": 0.162339,
+        "silhouette": 0.152214,
+        "needs_review": false
+      },
+      {
+        "user_id": 2793,
+        "cluster": 0,
+        "centroid_distance": 0.04826,
+        "silhouette": 0.446176,
+        "needs_review": false
+      },
+      {
+        "user_id": 2974,
+        "cluster": 0,
+        "centroid_distance": 0.064101,
+        "silhouette": 0.43649,
+        "needs_review": false
+      },
+      {
+        "user_id": 3087,
+        "cluster": 0,
+        "centroid_distance": 0.106895,
+        "silhouette": 0.294309,
+        "needs_review": false
+      },
+      {
+        "user_id": 3314,
+        "cluster": 1,
+        "centroid_distance": 0.116201,
+        "silhouette": 0.11039,
+        "needs_review": false
+      },
+      {
+        "user_id": 3503,
+        "cluster": 0,
+        "centroid_distance": 0.085797,
+        "silhouette": 0.188724,
+        "needs_review": false
+      },
+      {
+        "user_id": 3653,
+        "cluster": 1,
+        "centroid_distance": 0.088131,
+        "silhouette": 0.251447,
+        "needs_review": false
+      },
+      {
+        "user_id": 3800,
+        "cluster": 1,
+        "centroid_distance": 0.207474,
+        "silhouette": 0.263898,
+        "needs_review": false
+      },
+      {
+        "user_id": 4007,
+        "cluster": 0,
+        "centroid_distance": 0.094739,
+        "silhouette": 0.375967,
+        "needs_review": false
+      },
+      {
+        "user_id": 4133,
+        "cluster": 1,
+        "centroid_distance": 0.174865,
+        "silhouette": 0.058998,
+        "needs_review": false
+      },
+      {
+        "user_id": 4318,
+        "cluster": 0,
+        "centroid_distance": 0.058369,
+        "silhouette": 0.349774,
+        "needs_review": false
+      },
+      {
+        "user_id": 4510,
+        "cluster": 0,
+        "centroid_distance": 0.143734,
+        "silhouette": 0.215954,
+        "needs_review": false
+      },
+      {
+        "user_id": 4740,
+        "cluster": 0,
+        "centroid_distance": 0.275894,
+        "silhouette": 0.167984,
+        "needs_review": false
+      },
+      {
+        "user_id": 4956,
+        "cluster": 0,
+        "centroid_distance": 0.089949,
+        "silhouette": 0.465865,
+        "needs_review": false
+      },
+      {
+        "user_id": 5112,
+        "cluster": 1,
+        "centroid_distance": 0.135576,
+        "silhouette": 0.181566,
+        "needs_review": false
+      },
+      {
+        "user_id": 5300,
+        "cluster": 0,
+        "centroid_distance": 0.126662,
+        "silhouette": 0.397925,
+        "needs_review": false
+      },
+      {
+        "user_id": 5468,
+        "cluster": 0,
+        "centroid_distance": 0.079846,
+        "silhouette": 0.389611,
+        "needs_review": false
+      },
+      {
+        "user_id": 5689,
+        "cluster": 0,
+        "centroid_distance": 0.070228,
+        "silhouette": 0.386994,
+        "needs_review": false
+      },
+      {
+        "user_id": 5871,
+        "cluster": 0,
+        "centroid_distance": 0.123013,
+        "silhouette": 0.410981,
+        "needs_review": false
+      },
+      {
+        "user_id": 6030,
+        "cluster": 1,
+        "centroid_distance": 0.198549,
+        "silhouette": 0.343563,
+        "needs_review": false
+      }
+    ]
+  }
+}

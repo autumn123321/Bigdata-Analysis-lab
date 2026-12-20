@@ -1,0 +1,44 @@
+{
+  "task_id": "2.2",
+  "title": "批量降维 (10 类)",
+  "family": "dim_reduction",
+  "mode": "ptc",
+  "model": "deepseek-v4-flash",
+  "temperature": 0.0,
+  "prompt": "请依次针对以下 10 种电影类型偏好用户完成 PCA 降维与近邻检索保留评估（任务 2.2）：\nAction, Adventure, Animation, Comedy, Crime, Drama, Horror, Romance, Sci-Fi, Thriller。\n必须对每种类型逐一调用单类降维评估工具（共 10 次），不得跳过任何类型。\n最后请输出一张统一的 Markdown 汇总表格，每类一行，包含：电影类型、状态、fit/val/test 人数、推荐维数 d、压缩比例、测试保留率、测试重构 RMSE、验收状态、回退候选数、抽查人数、最差用户编号与保留数（若某类型异常或样本不足，须在表中保留原因，不得跳过）。",
+  "llm_calls": 2,
+  "model_tool_calls": 1,
+  "actual_business_tool_calls": 10,
+  "expected_business_tool_calls": 10,
+  "prompt_tokens": 3728,
+  "completion_tokens": 1499,
+  "total_tokens": 5227,
+  "wall_seconds": 24.042,
+  "per_turn_usage": [
+    {
+      "turn": 1,
+      "prompt_tokens": 852,
+      "completion_tokens": 373,
+      "total_tokens": 1225
+    },
+    {
+      "turn": 2,
+      "prompt_tokens": 2876,
+      "completion_tokens": 1126,
+      "total_tokens": 4002
+    }
+  ],
+  "actual_call_genres": [
+    "Action",
+    "Adventure",
+    "Animation",
+    "Comedy",
+    "Crime",
+    "Drama",
+    "Horror",
+    "Romance",
+    "Sci-Fi",
+    "Thriller"
+  ],
+  "final_reply": "10 种类型已全部逐一调用完成（共 10 次，无跳过、无异常）。以下是汇总结果。\n\n## 任务 2.2 PCA 降维与近邻检索保留评估汇总\n\n| 电影类型 | 状态 | fit / val / test 人数 | 推荐维数 d | 压缩比例 | 测试保留率 | 测试重构 RMSE | 验收状态 | 回退候选数 | 抽查人数 | 最差用户编号 / 保留数 |\n|---|---|---|---|---|---|---|---|---|---|---|\n| Action | completed | 2435 / 608 / 749 | 10 | 0.4444 | 0.8186 | 0.008437 | 通过 | 6 | 32 | 3408 / 3 |\n| Adventure | completed | 1960 / 458 / 580 | 10 | 0.4444 | 0.8309 | 0.008185 | 通过 | 8 | 32 | 308 / 6 |\n| Animation | completed | 802 / 195 / 246 | 10 | 0.4444 | 0.8610 | 0.006970 | 通过 | 9 | 32 | 2223 / 6 |\n| Comedy | completed | 2850 / 697 / 859 | 10 | 0.4444 | 0.8057 | 0.009322 | 通过 | 9 | 32 | 2308 / 5 |\n| Crime | completed | 1556 / 367 / 443 | 10 | 0.4444 | 0.8415 | 0.007668 | 通过 | 8 | 32 | 3653 / 6 |\n| Drama | completed | 3007 / 748 / 925 | 10 | 0.4444 | 0.7976 | 0.010218 | **需复核** | 12 | 32 | 207 / 6 |\n| Horror | completed | 1000 / 244 / 300 | 10 | 0.4444 | 0.8747 | 0.006802 | 通过 | 4 | 32 | 5112 / 4 |\n| Romance | completed | 2081 / 490 / 613 | 10 | 0.4444 | 0.8240 | 0.008512 | 通过 | 7 | 32 | 3408 / 3 |\n| Sci-Fi | completed | 2019 / 481 / 606 | 10 | 0.4444 | 0.8365 | 0.008053 | 通过 | 6 | 32 | 1133 / 6 |\n| Thriller | completed | 2403 / 605 / 731 | 10 | 0.4444 | 0.8145 | 0.009516 | 通过 | 7 | 32 | 3747 / 6 |\n\n### 关键结论\n\n- **执行完整性**：10 种类型全部返回 `completed`，无 `unavailable`、无异常、无样本不足，因此表中无需保留失败原因。\n- **推荐维数一致**：所有类型均选中 **d = 10**，压缩比例统一为 **0.4444**（即保留约 44.4% 的原始维度），说明 10 维已能满足 80% 累计解释方差阈值。\n- **保留率表现**：测试保留率区间为 **0.7976（Drama）～ 0.8747（Horror）**，整体在 0.80 附近及以上。最高为 Horror（0.8747）、Animation（0.8610）、Crime（0.8415）；最低为 Drama（0.7976）与 Comedy（0.8057）。\n- **重构误差**：RMSE 区间 **0.006802（Horror）～ 0.010218（Drama）**，与保留率呈反向关系，Horror 最优、Drama 最差。\n- **验收状态**：9 类「通过」，仅 **Drama 为「需复核」**——其保留率最低（0.7976）、RMSE 最高（0.010218）、回退候选数最多（12），是唯一需要人工复核的类型。\n- **回退候选数**：范围 4（Horror）～ 12（Drama），与各类型近邻检索的稳定性相关；Horror 回退最少，说明其降维后近邻结构最稳定。\n- **抽查情况**：每类均抽查 32 人。最差用户保留数最低为 **3**（Action 的 user 3408、Romance 的 user 3408），其次为 Horror 的 user 5112（4）与 Comedy 的 user 2308（5）；其余类型最差用户保留 6 个近邻。user 3408 在 Action 与 Romance 两类中均为最差，属于需重点关注的稀疏/异常偏好用户。\n\n**建议**：Drama 需复核（可考虑提高 d 或调整近邻保留策略）；user 3408 在两类中保留数仅 3，建议单独排查其交互稀疏度。"
+}

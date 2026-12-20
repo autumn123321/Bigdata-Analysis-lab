@@ -1,0 +1,44 @@
+{
+  "task_id": "3.2",
+  "title": "批量聚类 (10 类)",
+  "family": "clustering",
+  "mode": "standard",
+  "model": "deepseek-v4-flash",
+  "temperature": 0.0,
+  "prompt": "请依次针对以下 10 种电影类型偏好用户完成 K-Means 聚类与边界用户核查（任务 3.2）：\nAction, Adventure, Animation, Comedy, Crime, Drama, Horror, Romance, Sci-Fi, Thriller。\n必须对每种类型逐一调用单类聚类评估工具（共 10 次），不得跳过任何类型。\n最后请输出一张统一的 Markdown 汇总表格，每类一行，包含：电影类型、状态、拟合/验证/测试人数、选定 K、验证集平均轮廓系数、测试集平均轮廓系数、测试集平均平方簇心距离、需核查人数、抽查人数、最差抽查用户编号及其轮廓系数（若某类型异常或样本不足，须在表中保留原因，不得跳过）。",
+  "llm_calls": 2,
+  "model_tool_calls": 10,
+  "actual_business_tool_calls": 10,
+  "expected_business_tool_calls": 10,
+  "prompt_tokens": 21522,
+  "completion_tokens": 1207,
+  "total_tokens": 22729,
+  "wall_seconds": 29.273,
+  "per_turn_usage": [
+    {
+      "turn": 1,
+      "prompt_tokens": 587,
+      "completion_tokens": 336,
+      "total_tokens": 923
+    },
+    {
+      "turn": 2,
+      "prompt_tokens": 20935,
+      "completion_tokens": 871,
+      "total_tokens": 21806
+    }
+  ],
+  "actual_call_genres": [
+    "Action",
+    "Adventure",
+    "Animation",
+    "Comedy",
+    "Crime",
+    "Drama",
+    "Horror",
+    "Romance",
+    "Sci-Fi",
+    "Thriller"
+  ],
+  "final_reply": "10 次单类评估调用已全部完成，全部状态为 `completed`，无异常或样本不足情况。以下汇总表完全取自工具返回字段。\n\n| 电影类型 | 状态 | 拟合/验证/测试人数 | 选定 K | 验证集平均轮廓系数 | 测试集平均轮廓系数 | 测试集平均平方簇心距离 | 需核查人数 | 抽查人数 | 最差抽查用户编号及其轮廓系数 |\n|---|---|---|---|---|---|---|---|---|---|\n| Action | completed | 2435 / 608 / 749 | 2 | 0.230306 | 0.249728 | 0.026035 | 1 | 32 | 2691（-0.056094） |\n| Adventure | completed | 1960 / 458 / 580 | 2 | 0.246027 | 0.265858 | 0.022754 | 3 | 32 | 1329（-0.077836） |\n| Animation | completed | 802 / 195 / 246 | 4 | 0.222604 | 0.225707 | 0.013830 | 0 | 32 | 4354（0.046500） |\n| Comedy | completed | 2850 / 697 / 859 | 3 | 0.242620 | 0.228844 | 0.025722 | 2 | 32 | 4632（-0.042981） |\n| Crime | completed | 1556 / 367 / 443 | 2 | 0.243097 | 0.253566 | 0.019742 | 0 | 32 | 4310（0.026190） |\n| Drama | completed | 3007 / 748 / 925 | 3 | 0.234093 | 0.217188 | 0.026599 | 1 | 32 | 5845（-0.006694） |\n| Horror | completed | 1000 / 244 / 300 | 3 | 0.247195 | 0.287225 | 0.017691 | 0 | 32 | 4133（0.058998） |\n| Romance | completed | 2081 / 490 / 613 | 3 | 0.263055 | 0.231752 | 0.021605 | 1 | 32 | 4400（-0.014363） |\n| Sci-Fi | completed | 2019 / 481 / 606 | 2 | 0.251683 | 0.268170 | 0.023931 | 2 | 32 | 3587（-0.033937） |\n| Thriller | completed | 2403 / 605 / 731 | 2 | 0.238375 | 0.253443 | 0.027003 | 1 | 32 | 3903（-0.013106） |\n\n补充说明（均来自工具返回）：\n- 所有类型的 `reason` 字段为空，`clean_version` 均为 `clean-ed542a74c2137ce4`，`seed` 为 42，参数为 k-means++ / n_init=20 / max_iter=300 / tol=0.0001 / lloyd。\n- 各类型候选 K 的验证集轮廓系数均已在候选中给出，选定 K 为验证集轮廓系数最高者（如 Animation 选 K=4 得 0.222604，高于 K=3 的 0.205490）。\n- 需核查人数即 `review_count`（抽查 32 人中 `needs_review=true` 的数量）；最差抽查用户为 `worst_user` 字段。Adventure 有 3 人需核查（1329、2761、3587），Sci-Fi 有 2 人（305、3587），其余需核查类型各 1 人。\n- 测试集轮廓系数低于验证集的类型有 Comedy、Drama、Romance；其余类型测试集略高于验证集。"
+}

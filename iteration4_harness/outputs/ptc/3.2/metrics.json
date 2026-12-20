@@ -1,0 +1,44 @@
+{
+  "task_id": "3.2",
+  "title": "批量聚类 (10 类)",
+  "family": "clustering",
+  "mode": "ptc",
+  "model": "deepseek-v4-flash",
+  "temperature": 0.0,
+  "prompt": "请依次针对以下 10 种电影类型偏好用户完成 K-Means 聚类与边界用户核查（任务 3.2）：\nAction, Adventure, Animation, Comedy, Crime, Drama, Horror, Romance, Sci-Fi, Thriller。\n必须对每种类型逐一调用单类聚类评估工具（共 10 次），不得跳过任何类型。\n最后请输出一张统一的 Markdown 汇总表格，每类一行，包含：电影类型、状态、拟合/验证/测试人数、选定 K、验证集平均轮廓系数、测试集平均轮廓系数、测试集平均平方簇心距离、需核查人数、抽查人数、最差抽查用户编号及其轮廓系数（若某类型异常或样本不足，须在表中保留原因，不得跳过）。",
+  "llm_calls": 2,
+  "model_tool_calls": 1,
+  "actual_business_tool_calls": 10,
+  "expected_business_tool_calls": 10,
+  "prompt_tokens": 8533,
+  "completion_tokens": 1611,
+  "total_tokens": 10144,
+  "wall_seconds": 37.249,
+  "per_turn_usage": [
+    {
+      "turn": 1,
+      "prompt_tokens": 874,
+      "completion_tokens": 468,
+      "total_tokens": 1342
+    },
+    {
+      "turn": 2,
+      "prompt_tokens": 7659,
+      "completion_tokens": 1143,
+      "total_tokens": 8802
+    }
+  ],
+  "actual_call_genres": [
+    "Action",
+    "Adventure",
+    "Animation",
+    "Comedy",
+    "Crime",
+    "Drama",
+    "Horror",
+    "Romance",
+    "Sci-Fi",
+    "Thriller"
+  ],
+  "final_reply": "10 种类型全部调用成功（status 均为 completed），无异常或样本不足情况。\n\n## 任务 3.2 K-Means 聚类与边界用户核查汇总\n\n| 电影类型 | 状态 | 拟合/验证/测试人数 | 选定 K | 验证集平均轮廓系数 | 测试集平均轮廓系数 | 测试集平均平方簇心距离 | 需核查人数 | 抽查人数 | 最差抽查用户编号（轮廓系数） |\n|---|---|---|---|---|---|---|---|---|---|\n| Action | completed | 2435 / 608 / 749 | 2 | 0.2303 | 0.2497 | 0.0260 | 1 | 32 | 2691（-0.0561） |\n| Adventure | completed | 1960 / 458 / 580 | 2 | 0.2460 | 0.2659 | 0.0228 | 3 | 32 | 1329（-0.0778） |\n| Animation | completed | 802 / 195 / 246 | 4 | 0.2226 | 0.2257 | 0.0138 | 0 | 32 | 4354（0.0465） |\n| Comedy | completed | 2850 / 697 / 859 | 3 | 0.2426 | 0.2288 | 0.0257 | 2 | 32 | 4632（-0.0430） |\n| Crime | completed | 1556 / 367 / 443 | 2 | 0.2431 | 0.2536 | 0.0197 | 0 | 32 | 4310（0.0262） |\n| Drama | completed | 3007 / 748 / 925 | 3 | 0.2341 | 0.2172 | 0.0266 | 1 | 32 | 5845（-0.0067） |\n| Horror | completed | 1000 / 244 / 300 | 3 | 0.2472 | 0.2872 | 0.0177 | 0 | 32 | 4133（0.0590） |\n| Romance | completed | 2081 / 490 / 613 | 3 | 0.2631 | 0.2318 | 0.0216 | 1 | 32 | 4400（-0.0144） |\n| Sci-Fi | completed | 2019 / 481 / 606 | 2 | 0.2517 | 0.2682 | 0.0239 | 2 | 32 | 3587（-0.0339） |\n| Thriller | completed | 2403 / 605 / 731 | 2 | 0.2384 | 0.2534 | 0.0270 | 1 | 32 | 3903（-0.0131） |\n\n说明：需核查人数 = spot_check.review_count（抽查中轮廓系数为负、落在簇边界的用户数）；抽查人数 = spot_check.sampled_count。\n\n### 关键观察\n\n1. **全部 10 类均正常完成**，无 unavailable / 样本不足 / 异常类型，因此表中无需保留失败原因。\n2. **K 的选择**：在 K=2..6 的候选中按验证集轮廓系数取最优。Action、Adventure、Crime、Sci-Fi、Thriller 选 K=2；Comedy、Drama、Horror、Romance 选 K=3；Animation 选 K=4（唯一选 4 的类型，其验证集轮廓系数在 K=4 时最高 0.2226）。\n3. **聚类质量**：验证集轮廓系数区间 0.2226–0.2631，测试集 0.2172–0.2872，整体处于\"弱到中等\"的分离度水平（0.2–0.3），说明用户偏好在各类型内部呈连续分布、簇间边界不锐利。测试集与验证集表现基本一致（Horror 测试集 0.2872 最高，Drama 测试集 0.2172 最低），未见明显过拟合。\n4. **簇结构共性**：几乎所有类型都呈现\"主流大众型（Drama+Comedy 为主）\"与\"动作/科幻/惊悚型（Action+Sci-Fi+Thriller 为主）\"两大对立簇；Animation 与 Horror 额外分离出小规模\"纯类型偏好\"簇（Animation 簇 3 仅 17 人、Horror 簇 2 仅 13 人，占比 6.9% / 4.3%），这类小簇是轮廓系数波动的主要来源。\n5. **边界用户核查**：抽查 32 人/类，需人工复核的负轮廓系数用户共 11 人，集中在 Adventure（3 人，最差 1329 为 -0.0778）、Comedy（2 人）、Sci-Fi（2 人）。Animation、Crime、Horror 三类抽查中无负轮廓用户（最差者仍为正），边界最清晰。建议优先复核 Adventure 的 user 1329 与 Action 的 user 2691。"
+}

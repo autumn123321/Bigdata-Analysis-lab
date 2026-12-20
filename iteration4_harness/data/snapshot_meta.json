@@ -1,0 +1,30 @@
+{
+  "clean_task_id": "20261021T085812-6eb43b2c",
+  "clean_version": "clean-ed542a74c2137ce4",
+  "T1": 978307199,
+  "seed": 42,
+  "genres": [
+    "Action",
+    "Adventure",
+    "Animation",
+    "Children's",
+    "Comedy",
+    "Crime",
+    "Documentary",
+    "Drama",
+    "Fantasy",
+    "Film-Noir",
+    "Horror",
+    "Musical",
+    "Mystery",
+    "Romance",
+    "Sci-Fi",
+    "Thriller",
+    "War",
+    "Western"
+  ],
+  "n_eligible_users": 5154,
+  "n_fit_global": 3298,
+  "n_val_global": 825,
+  "n_test_global": 1031
+}

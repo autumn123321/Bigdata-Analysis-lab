@@ -1,0 +1,329 @@
+{
+  "task_type": "clustering",
+  "genre": "Thriller",
+  "status": "completed",
+  "reason": "",
+  "clean_version": "clean-ed542a74c2137ce4",
+  "T1": 978307199,
+  "seed": 42,
+  "params": {
+    "init": "k-means++",
+    "random_state": 42,
+    "n_init": 20,
+    "max_iter": 300,
+    "tol": 0.0001,
+    "algorithm": "lloyd"
+  },
+  "counts": {
+    "fit": 2403,
+    "val": 605,
+    "test": 731
+  },
+  "candidates": [
+    {
+      "k": 2,
+      "val_unique_clusters": 2,
+      "val_silhouette": 0.238375
+    },
+    {
+      "k": 3,
+      "val_unique_clusters": 3,
+      "val_silhouette": 0.188411
+    },
+    {
+      "k": 4,
+      "val_unique_clusters": 4,
+      "val_silhouette": 0.169545
+    },
+    {
+      "k": 5,
+      "val_unique_clusters": 5,
+      "val_silhouette": 0.177939
+    },
+    {
+      "k": 6,
+      "val_unique_clusters": 6,
+      "val_silhouette": 0.153037
+    }
+  ],
+  "selected_k": 2,
+  "val_silhouette": 0.238375,
+  "test_metrics": {
+    "test_silhouette": 0.253443,
+    "mean_sq_centroid_dist": 0.027003
+  },
+  "cluster_profiles": [
+    {
+      "cluster": 0,
+      "test_count": 411,
+      "test_ratio": 0.562244,
+      "top3_genres": [
+        {
+          "genre": "Drama",
+          "weight": 0.247518
+        },
+        {
+          "genre": "Comedy",
+          "weight": 0.171943
+        },
+        {
+          "genre": "Thriller",
+          "weight": 0.095465
+        }
+      ]
+    },
+    {
+      "cluster": 1,
+      "test_count": 320,
+      "test_ratio": 0.437756,
+      "top3_genres": [
+        {
+          "genre": "Action",
+          "weight": 0.178542
+        },
+        {
+          "genre": "Sci-Fi",
+          "weight": 0.119754
+        },
+        {
+          "genre": "Thriller",
+          "weight": 0.116838
+        }
+      ]
+    }
+  ],
+  "spot_check": {
+    "sampled_count": 32,
+    "review_count": 1,
+    "worst_user": {
+      "user_id": 3903,
+      "silhouette": -0.013106
+    },
+    "sampled_users": [
+      {
+        "user_id": 34,
+        "cluster": 0,
+        "centroid_distance": 0.247424,
+        "silhouette": 0.249355,
+        "needs_review": false
+      },
+      {
+        "user_id": 201,
+        "cluster": 0,
+        "centroid_distance": 0.20171,
+        "silhouette": 0.356035,
+        "needs_review": false
+      },
+      {
+        "user_id": 490,
+        "cluster": 1,
+        "centroid_distance": 0.220059,
+        "silhouette": 0.208386,
+        "needs_review": false
+      },
+      {
+        "user_id": 695,
+        "cluster": 1,
+        "centroid_distance": 0.064234,
+        "silhouette": 0.264296,
+        "needs_review": false
+      },
+      {
+        "user_id": 928,
+        "cluster": 0,
+        "centroid_distance": 0.140107,
+        "silhouette": 0.463897,
+        "needs_review": false
+      },
+      {
+        "user_id": 1130,
+        "cluster": 0,
+        "centroid_distance": 0.101334,
+        "silhouette": 0.169705,
+        "needs_review": false
+      },
+      {
+        "user_id": 1320,
+        "cluster": 1,
+        "centroid_distance": 0.176973,
+        "silhouette": 0.301682,
+        "needs_review": false
+      },
+      {
+        "user_id": 1578,
+        "cluster": 1,
+        "centroid_distance": 0.176161,
+        "silhouette": 0.352,
+        "needs_review": false
+      },
+      {
+        "user_id": 1812,
+        "cluster": 0,
+        "centroid_distance": 0.104601,
+        "silhouette": 0.234523,
+        "needs_review": false
+      },
+      {
+        "user_id": 2002,
+        "cluster": 0,
+        "centroid_distance": 0.191626,
+        "silhouette": 0.255786,
+        "needs_review": false
+      },
+      {
+        "user_id": 2208,
+        "cluster": 0,
+        "centroid_distance": 0.136632,
+        "silhouette": 0.408772,
+        "needs_review": false
+      },
+      {
+        "user_id": 2397,
+        "cluster": 0,
+        "centroid_distance": 0.123708,
+        "silhouette": 0.274007,
+        "needs_review": false
+      },
+      {
+        "user_id": 2619,
+        "cluster": 0,
+        "centroid_distance": 0.086772,
+        "silhouette": 0.338204,
+        "needs_review": false
+      },
+      {
+        "user_id": 2848,
+        "cluster": 1,
+        "centroid_distance": 0.161986,
+        "silhouette": 0.208905,
+        "needs_review": false
+      },
+      {
+        "user_id": 3055,
+        "cluster": 1,
+        "centroid_distance": 0.05792,
+        "silhouette": 0.249531,
+        "needs_review": false
+      },
+      {
+        "user_id": 3210,
+        "cluster": 0,
+        "centroid_distance": 0.15785,
+        "silhouette": 0.39192,
+        "needs_review": false
+      },
+      {
+        "user_id": 3392,
+        "cluster": 0,
+        "centroid_distance": 0.212629,
+        "silhouette": 0.176399,
+        "needs_review": false
+      },
+      {
+        "user_id": 3574,
+        "cluster": 0,
+        "centroid_distance": 0.085727,
+        "silhouette": 0.301687,
+        "needs_review": false
+      },
+      {
+        "user_id": 3747,
+        "cluster": 0,
+        "centroid_distance": 0.098924,
+        "silhouette": 0.342237,
+        "needs_review": false
+      },
+      {
+        "user_id": 3903,
+        "cluster": 1,
+        "centroid_distance": 0.150306,
+        "silhouette": -0.013106,
+        "needs_review": true
+      },
+      {
+        "user_id": 4102,
+        "cluster": 1,
+        "centroid_distance": 0.462687,
+        "silhouette": 0.096521,
+        "needs_review": false
+      },
+      {
+        "user_id": 4316,
+        "cluster": 0,
+        "centroid_distance": 0.114114,
+        "silhouette": 0.305274,
+        "needs_review": false
+      },
+      {
+        "user_id": 4457,
+        "cluster": 0,
+        "centroid_distance": 0.153307,
+        "silhouette": 0.131913,
+        "needs_review": false
+      },
+      {
+        "user_id": 4625,
+        "cluster": 1,
+        "centroid_distance": 0.132968,
+        "silhouette": 0.265775,
+        "needs_review": false
+      },
+      {
+        "user_id": 4837,
+        "cluster": 1,
+        "centroid_distance": 0.294939,
+        "silhouette": 0.069866,
+        "needs_review": false
+      },
+      {
+        "user_id": 5019,
+        "cluster": 1,
+        "centroid_distance": 0.145497,
+        "silhouette": 0.256406,
+        "needs_review": false
+      },
+      {
+        "user_id": 5232,
+        "cluster": 1,
+        "centroid_distance": 0.126283,
+        "silhouette": 0.371886,
+        "needs_review": false
+      },
+      {
+        "user_id": 5408,
+        "cluster": 1,
+        "centroid_distance": 0.220589,
+        "silhouette": 0.091455,
+        "needs_review": false
+      },
+      {
+        "user_id": 5501,
+        "cluster": 0,
+        "centroid_distance": 0.141214,
+        "silhouette": 0.208816,
+        "needs_review": false
+      },
+      {
+        "user_id": 5714,
+        "cluster": 0,
+        "centroid_distance": 0.115481,
+        "silhouette": 0.262015,
+        "needs_review": false
+      },
+      {
+        "user_id": 5870,
+        "cluster": 0,
+        "centroid_distance": 0.144523,
+        "silhouette": 0.12871,
+        "needs_review": false
+      },
+      {
+        "user_id": 6034,
+        "cluster": 1,
+        "centroid_distance": 0.479165,
+        "silhouette": 0.000202,
+        "needs_review": false
+      }
+    ]
+  }
+}

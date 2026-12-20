@@ -1,0 +1,3067 @@
+[
+  {
+    "user_id": 34,
+    "cluster": 2,
+    "silhouette": 0.358058
+  },
+  {
+    "user_id": 40,
+    "cluster": 1,
+    "silhouette": 0.248932
+  },
+  {
+    "user_id": 41,
+    "cluster": 1,
+    "silhouette": 0.248151
+  },
+  {
+    "user_id": 42,
+    "cluster": 1,
+    "silhouette": 0.41536
+  },
+  {
+    "user_id": 62,
+    "cluster": 0,
+    "silhouette": 0.417946
+  },
+  {
+    "user_id": 83,
+    "cluster": 1,
+    "silhouette": 0.251374
+  },
+  {
+    "user_id": 111,
+    "cluster": 0,
+    "silhouette": 0.10655
+  },
+  {
+    "user_id": 117,
+    "cluster": 1,
+    "silhouette": 0.421607
+  },
+  {
+    "user_id": 126,
+    "cluster": 0,
+    "silhouette": 0.13593
+  },
+  {
+    "user_id": 133,
+    "cluster": 0,
+    "silhouette": 0.398415
+  },
+  {
+    "user_id": 136,
+    "cluster": 0,
+    "silhouette": 0.142193
+  },
+  {
+    "user_id": 138,
+    "cluster": 0,
+    "silhouette": 0.029916
+  },
+  {
+    "user_id": 150,
+    "cluster": 0,
+    "silhouette": 0.455436
+  },
+  {
+    "user_id": 161,
+    "cluster": 0,
+    "silhouette": 0.463258
+  },
+  {
+    "user_id": 163,
+    "cluster": 1,
+    "silhouette": 0.228381
+  },
+  {
+    "user_id": 166,
+    "cluster": 1,
+    "silhouette": 0.105255
+  },
+  {
+    "user_id": 192,
+    "cluster": 1,
+    "silhouette": 0.026458
+  },
+  {
+    "user_id": 201,
+    "cluster": 2,
+    "silhouette": 0.054924
+  },
+  {
+    "user_id": 275,
+    "cluster": 0,
+    "silhouette": 0.152043
+  },
+  {
+    "user_id": 284,
+    "cluster": 1,
+    "silhouette": 0.431899
+  },
+  {
+    "user_id": 286,
+    "cluster": 0,
+    "silhouette": 0.154933
+  },
+  {
+    "user_id": 290,
+    "cluster": 0,
+    "silhouette": 0.150914
+  },
+  {
+    "user_id": 300,
+    "cluster": 1,
+    "silhouette": 0.147851
+  },
+  {
+    "user_id": 307,
+    "cluster": 0,
+    "silhouette": 0.362475
+  },
+  {
+    "user_id": 308,
+    "cluster": 1,
+    "silhouette": 0.06466
+  },
+  {
+    "user_id": 332,
+    "cluster": 0,
+    "silhouette": 0.382313
+  },
+  {
+    "user_id": 336,
+    "cluster": 1,
+    "silhouette": 0.307647
+  },
+  {
+    "user_id": 338,
+    "cluster": 1,
+    "silhouette": 0.273376
+  },
+  {
+    "user_id": 360,
+    "cluster": 1,
+    "silhouette": 0.291492
+  },
+  {
+    "user_id": 364,
+    "cluster": 0,
+    "silhouette": 0.037899
+  },
+  {
+    "user_id": 379,
+    "cluster": 0,
+    "silhouette": 0.007275
+  },
+  {
+    "user_id": 385,
+    "cluster": 1,
+    "silhouette": 0.369971
+  },
+  {
+    "user_id": 386,
+    "cluster": 2,
+    "silhouette": 0.268615
+  },
+  {
+    "user_id": 402,
+    "cluster": 2,
+    "silhouette": 0.240752
+  },
+  {
+    "user_id": 406,
+    "cluster": 0,
+    "silhouette": 0.124377
+  },
+  {
+    "user_id": 414,
+    "cluster": 1,
+    "silhouette": 0.109055
+  },
+  {
+    "user_id": 424,
+    "cluster": 1,
+    "silhouette": 0.295207
+  },
+  {
+    "user_id": 430,
+    "cluster": 2,
+    "silhouette": 0.21655
+  },
+  {
+    "user_id": 432,
+    "cluster": 2,
+    "silhouette": 0.120281
+  },
+  {
+    "user_id": 439,
+    "cluster": 0,
+    "silhouette": 0.017725
+  },
+  {
+    "user_id": 445,
+    "cluster": 1,
+    "silhouette": 0.3722
+  },
+  {
+    "user_id": 456,
+    "cluster": 1,
+    "silhouette": 0.417351
+  },
+  {
+    "user_id": 461,
+    "cluster": 1,
+    "silhouette": 0.058219
+  },
+  {
+    "user_id": 467,
+    "cluster": 0,
+    "silhouette": 0.142959
+  },
+  {
+    "user_id": 490,
+    "cluster": 1,
+    "silhouette": 0.313718
+  },
+  {
+    "user_id": 500,
+    "cluster": 2,
+    "silhouette": 0.055307
+  },
+  {
+    "user_id": 520,
+    "cluster": 0,
+    "silhouette": 0.123038
+  },
+  {
+    "user_id": 536,
+    "cluster": 1,
+    "silhouette": 0.388038
+  },
+  {
+    "user_id": 547,
+    "cluster": 1,
+    "silhouette": 0.376215
+  },
+  {
+    "user_id": 549,
+    "cluster": 1,
+    "silhouette": 0.176731
+  },
+  {
+    "user_id": 552,
+    "cluster": 1,
+    "silhouette": 0.403511
+  },
+  {
+    "user_id": 569,
+    "cluster": 2,
+    "silhouette": 0.340399
+  },
+  {
+    "user_id": 584,
+    "cluster": 1,
+    "silhouette": 0.017426
+  },
+  {
+    "user_id": 591,
+    "cluster": 0,
+    "silhouette": 0.365388
+  },
+  {
+    "user_id": 601,
+    "cluster": 0,
+    "silhouette": 0.167751
+  },
+  {
+    "user_id": 603,
+    "cluster": 1,
+    "silhouette": 0.160697
+  },
+  {
+    "user_id": 608,
+    "cluster": 1,
+    "silhouette": 0.017308
+  },
+  {
+    "user_id": 611,
+    "cluster": 0,
+    "silhouette": 0.071177
+  },
+  {
+    "user_id": 631,
+    "cluster": 1,
+    "silhouette": 0.168292
+  },
+  {
+    "user_id": 639,
+    "cluster": 1,
+    "silhouette": 0.378057
+  },
+  {
+    "user_id": 644,
+    "cluster": 1,
+    "silhouette": 0.291761
+  },
+  {
+    "user_id": 648,
+    "cluster": 0,
+    "silhouette": 0.212937
+  },
+  {
+    "user_id": 651,
+    "cluster": 1,
+    "silhouette": 0.331835
+  },
+  {
+    "user_id": 671,
+    "cluster": 0,
+    "silhouette": 0.18582
+  },
+  {
+    "user_id": 677,
+    "cluster": 0,
+    "silhouette": 0.428672
+  },
+  {
+    "user_id": 695,
+    "cluster": 1,
+    "silhouette": 0.41466
+  },
+  {
+    "user_id": 749,
+    "cluster": 1,
+    "silhouette": -0.010612
+  },
+  {
+    "user_id": 759,
+    "cluster": 2,
+    "silhouette": 0.133114
+  },
+  {
+    "user_id": 760,
+    "cluster": 0,
+    "silhouette": 0.425059
+  },
+  {
+    "user_id": 764,
+    "cluster": 1,
+    "silhouette": 0.226117
+  },
+  {
+    "user_id": 766,
+    "cluster": 2,
+    "silhouette": 0.370314
+  },
+  {
+    "user_id": 767,
+    "cluster": 1,
+    "silhouette": 0.344642
+  },
+  {
+    "user_id": 776,
+    "cluster": 1,
+    "silhouette": 0.048477
+  },
+  {
+    "user_id": 800,
+    "cluster": 1,
+    "silhouette": 0.063394
+  },
+  {
+    "user_id": 817,
+    "cluster": 1,
+    "silhouette": 0.376072
+  },
+  {
+    "user_id": 824,
+    "cluster": 0,
+    "silhouette": 0.403505
+  },
+  {
+    "user_id": 832,
+    "cluster": 2,
+    "silhouette": 0.372851
+  },
+  {
+    "user_id": 846,
+    "cluster": 1,
+    "silhouette": 0.361764
+  },
+  {
+    "user_id": 876,
+    "cluster": 1,
+    "silhouette": 0.363609
+  },
+  {
+    "user_id": 921,
+    "cluster": 1,
+    "silhouette": 0.082573
+  },
+  {
+    "user_id": 925,
+    "cluster": 0,
+    "silhouette": 0.085563
+  },
+  {
+    "user_id": 928,
+    "cluster": 0,
+    "silhouette": 0.455982
+  },
+  {
+    "user_id": 933,
+    "cluster": 0,
+    "silhouette": 0.249002
+  },
+  {
+    "user_id": 949,
+    "cluster": 1,
+    "silhouette": 0.422189
+  },
+  {
+    "user_id": 957,
+    "cluster": 0,
+    "silhouette": 0.414971
+  },
+  {
+    "user_id": 974,
+    "cluster": 1,
+    "silhouette": 0.375543
+  },
+  {
+    "user_id": 983,
+    "cluster": 1,
+    "silhouette": 0.323663
+  },
+  {
+    "user_id": 985,
+    "cluster": 1,
+    "silhouette": 0.425212
+  },
+  {
+    "user_id": 1012,
+    "cluster": 0,
+    "silhouette": 0.256504
+  },
+  {
+    "user_id": 1050,
+    "cluster": 2,
+    "silhouette": -0.057543
+  },
+  {
+    "user_id": 1053,
+    "cluster": 1,
+    "silhouette": 0.364858
+  },
+  {
+    "user_id": 1058,
+    "cluster": 1,
+    "silhouette": 0.350185
+  },
+  {
+    "user_id": 1077,
+    "cluster": 0,
+    "silhouette": 0.24556
+  },
+  {
+    "user_id": 1081,
+    "cluster": 0,
+    "silhouette": 0.135093
+  },
+  {
+    "user_id": 1096,
+    "cluster": 1,
+    "silhouette": 0.244208
+  },
+  {
+    "user_id": 1101,
+    "cluster": 1,
+    "silhouette": 0.285987
+  },
+  {
+    "user_id": 1107,
+    "cluster": 2,
+    "silhouette": 0.388473
+  },
+  {
+    "user_id": 1130,
+    "cluster": 1,
+    "silhouette": 0.091269
+  },
+  {
+    "user_id": 1131,
+    "cluster": 0,
+    "silhouette": 0.322501
+  },
+  {
+    "user_id": 1133,
+    "cluster": 0,
+    "silhouette": 0.095503
+  },
+  {
+    "user_id": 1150,
+    "cluster": 0,
+    "silhouette": 0.290422
+  },
+  {
+    "user_id": 1175,
+    "cluster": 2,
+    "silhouette": 0.083868
+  },
+  {
+    "user_id": 1176,
+    "cluster": 1,
+    "silhouette": 0.41469
+  },
+  {
+    "user_id": 1217,
+    "cluster": 1,
+    "silhouette": 0.320113
+  },
+  {
+    "user_id": 1224,
+    "cluster": 0,
+    "silhouette": 0.425081
+  },
+  {
+    "user_id": 1232,
+    "cluster": 2,
+    "silhouette": 0.060957
+  },
+  {
+    "user_id": 1254,
+    "cluster": 0,
+    "silhouette": 0.027566
+  },
+  {
+    "user_id": 1273,
+    "cluster": 0,
+    "silhouette": 0.226282
+  },
+  {
+    "user_id": 1278,
+    "cluster": 1,
+    "silhouette": 0.29969
+  },
+  {
+    "user_id": 1285,
+    "cluster": 0,
+    "silhouette": 0.334479
+  },
+  {
+    "user_id": 1288,
+    "cluster": 0,
+    "silhouette": 0.38187
+  },
+  {
+    "user_id": 1297,
+    "cluster": 1,
+    "silhouette": 0.078721
+  },
+  {
+    "user_id": 1298,
+    "cluster": 1,
+    "silhouette": 0.114739
+  },
+  {
+    "user_id": 1303,
+    "cluster": 1,
+    "silhouette": 0.167683
+  },
+  {
+    "user_id": 1317,
+    "cluster": 1,
+    "silhouette": 0.102694
+  },
+  {
+    "user_id": 1320,
+    "cluster": 1,
+    "silhouette": 0.317826
+  },
+  {
+    "user_id": 1323,
+    "cluster": 0,
+    "silhouette": 0.260274
+  },
+  {
+    "user_id": 1329,
+    "cluster": 1,
+    "silhouette": 0.362101
+  },
+  {
+    "user_id": 1343,
+    "cluster": 2,
+    "silhouette": 0.013305
+  },
+  {
+    "user_id": 1360,
+    "cluster": 0,
+    "silhouette": 0.092441
+  },
+  {
+    "user_id": 1373,
+    "cluster": 1,
+    "silhouette": 0.306979
+  },
+  {
+    "user_id": 1374,
+    "cluster": 0,
+    "silhouette": 0.334976
+  },
+  {
+    "user_id": 1375,
+    "cluster": 2,
+    "silhouette": 0.092655
+  },
+  {
+    "user_id": 1403,
+    "cluster": 1,
+    "silhouette": 0.360466
+  },
+  {
+    "user_id": 1430,
+    "cluster": 2,
+    "silhouette": 0.031503
+  },
+  {
+    "user_id": 1436,
+    "cluster": 0,
+    "silhouette": 0.356436
+  },
+  {
+    "user_id": 1457,
+    "cluster": 0,
+    "silhouette": 0.244705
+  },
+  {
+    "user_id": 1465,
+    "cluster": 0,
+    "silhouette": 0.128826
+  },
+  {
+    "user_id": 1481,
+    "cluster": 1,
+    "silhouette": 0.095657
+  },
+  {
+    "user_id": 1484,
+    "cluster": 0,
+    "silhouette": 0.347922
+  },
+  {
+    "user_id": 1507,
+    "cluster": 2,
+    "silhouette": 0.156143
+  },
+  {
+    "user_id": 1511,
+    "cluster": 1,
+    "silhouette": 0.212982
+  },
+  {
+    "user_id": 1528,
+    "cluster": 1,
+    "silhouette": 0.250868
+  },
+  {
+    "user_id": 1532,
+    "cluster": 2,
+    "silhouette": 0.083349
+  },
+  {
+    "user_id": 1538,
+    "cluster": 2,
+    "silhouette": 0.080676
+  },
+  {
+    "user_id": 1556,
+    "cluster": 1,
+    "silhouette": 0.210694
+  },
+  {
+    "user_id": 1561,
+    "cluster": 0,
+    "silhouette": 0.011342
+  },
+  {
+    "user_id": 1576,
+    "cluster": 2,
+    "silhouette": 0.068695
+  },
+  {
+    "user_id": 1577,
+    "cluster": 0,
+    "silhouette": 0.091196
+  },
+  {
+    "user_id": 1585,
+    "cluster": 0,
+    "silhouette": 0.107649
+  },
+  {
+    "user_id": 1592,
+    "cluster": 0,
+    "silhouette": 0.013053
+  },
+  {
+    "user_id": 1602,
+    "cluster": 0,
+    "silhouette": 0.290399
+  },
+  {
+    "user_id": 1607,
+    "cluster": 0,
+    "silhouette": 0.38335
+  },
+  {
+    "user_id": 1634,
+    "cluster": 2,
+    "silhouette": -0.005596
+  },
+  {
+    "user_id": 1654,
+    "cluster": 0,
+    "silhouette": 0.398261
+  },
+  {
+    "user_id": 1658,
+    "cluster": 1,
+    "silhouette": 0.268745
+  },
+  {
+    "user_id": 1671,
+    "cluster": 0,
+    "silhouette": 0.088786
+  },
+  {
+    "user_id": 1680,
+    "cluster": 1,
+    "silhouette": 0.005732
+  },
+  {
+    "user_id": 1705,
+    "cluster": 2,
+    "silhouette": 0.13288
+  },
+  {
+    "user_id": 1716,
+    "cluster": 0,
+    "silhouette": 0.336867
+  },
+  {
+    "user_id": 1724,
+    "cluster": 0,
+    "silhouette": 0.357694
+  },
+  {
+    "user_id": 1727,
+    "cluster": 1,
+    "silhouette": 0.276771
+  },
+  {
+    "user_id": 1745,
+    "cluster": 1,
+    "silhouette": 0.062571
+  },
+  {
+    "user_id": 1758,
+    "cluster": 0,
+    "silhouette": 0.42709
+  },
+  {
+    "user_id": 1760,
+    "cluster": 2,
+    "silhouette": 0.109462
+  },
+  {
+    "user_id": 1764,
+    "cluster": 1,
+    "silhouette": 0.36741
+  },
+  {
+    "user_id": 1776,
+    "cluster": 1,
+    "silhouette": 0.325332
+  },
+  {
+    "user_id": 1778,
+    "cluster": 1,
+    "silhouette": 0.185703
+  },
+  {
+    "user_id": 1796,
+    "cluster": 0,
+    "silhouette": 0.161211
+  },
+  {
+    "user_id": 1799,
+    "cluster": 0,
+    "silhouette": 0.398541
+  },
+  {
+    "user_id": 1812,
+    "cluster": 1,
+    "silhouette": 0.054941
+  },
+  {
+    "user_id": 1841,
+    "cluster": 0,
+    "silhouette": 0.176996
+  },
+  {
+    "user_id": 1875,
+    "cluster": 1,
+    "silhouette": 0.102538
+  },
+  {
+    "user_id": 1882,
+    "cluster": 1,
+    "silhouette": 0.362947
+  },
+  {
+    "user_id": 1891,
+    "cluster": 1,
+    "silhouette": 0.306549
+  },
+  {
+    "user_id": 1916,
+    "cluster": 0,
+    "silhouette": 0.458266
+  },
+  {
+    "user_id": 1925,
+    "cluster": 1,
+    "silhouette": 0.231049
+  },
+  {
+    "user_id": 1937,
+    "cluster": 2,
+    "silhouette": -0.041709
+  },
+  {
+    "user_id": 1938,
+    "cluster": 1,
+    "silhouette": 0.367661
+  },
+  {
+    "user_id": 1940,
+    "cluster": 1,
+    "silhouette": 0.138501
+  },
+  {
+    "user_id": 1947,
+    "cluster": 1,
+    "silhouette": 0.051318
+  },
+  {
+    "user_id": 1961,
+    "cluster": 1,
+    "silhouette": 0.303029
+  },
+  {
+    "user_id": 1963,
+    "cluster": 0,
+    "silhouette": 0.303754
+  },
+  {
+    "user_id": 1984,
+    "cluster": 1,
+    "silhouette": 0.308293
+  },
+  {
+    "user_id": 1988,
+    "cluster": 0,
+    "silhouette": 0.412617
+  },
+  {
+    "user_id": 1996,
+    "cluster": 1,
+    "silhouette": 0.432593
+  },
+  {
+    "user_id": 2002,
+    "cluster": 2,
+    "silhouette": 0.054781
+  },
+  {
+    "user_id": 2018,
+    "cluster": 0,
+    "silhouette": 0.428419
+  },
+  {
+    "user_id": 2022,
+    "cluster": 1,
+    "silhouette": 0.355275
+  },
+  {
+    "user_id": 2023,
+    "cluster": 2,
+    "silhouette": 0.078171
+  },
+  {
+    "user_id": 2063,
+    "cluster": 1,
+    "silhouette": 0.235154
+  },
+  {
+    "user_id": 2064,
+    "cluster": 0,
+    "silhouette": 0.112289
+  },
+  {
+    "user_id": 2087,
+    "cluster": 1,
+    "silhouette": 0.278819
+  },
+  {
+    "user_id": 2094,
+    "cluster": 1,
+    "silhouette": 0.206955
+  },
+  {
+    "user_id": 2096,
+    "cluster": 1,
+    "silhouette": 0.377188
+  },
+  {
+    "user_id": 2110,
+    "cluster": 1,
+    "silhouette": 0.321852
+  },
+  {
+    "user_id": 2117,
+    "cluster": 0,
+    "silhouette": 0.086699
+  },
+  {
+    "user_id": 2119,
+    "cluster": 1,
+    "silhouette": 0.140566
+  },
+  {
+    "user_id": 2124,
+    "cluster": 0,
+    "silhouette": 0.297178
+  },
+  {
+    "user_id": 2197,
+    "cluster": 0,
+    "silhouette": 0.054288
+  },
+  {
+    "user_id": 2202,
+    "cluster": 2,
+    "silhouette": 0.362889
+  },
+  {
+    "user_id": 2205,
+    "cluster": 1,
+    "silhouette": 0.208365
+  },
+  {
+    "user_id": 2208,
+    "cluster": 0,
+    "silhouette": 0.148779
+  },
+  {
+    "user_id": 2215,
+    "cluster": 1,
+    "silhouette": 0.057628
+  },
+  {
+    "user_id": 2221,
+    "cluster": 0,
+    "silhouette": 0.01802
+  },
+  {
+    "user_id": 2223,
+    "cluster": 1,
+    "silhouette": 0.393524
+  },
+  {
+    "user_id": 2225,
+    "cluster": 1,
+    "silhouette": 0.076005
+  },
+  {
+    "user_id": 2237,
+    "cluster": 0,
+    "silhouette": 0.412694
+  },
+  {
+    "user_id": 2273,
+    "cluster": 1,
+    "silhouette": 0.424453
+  },
+  {
+    "user_id": 2280,
+    "cluster": 0,
+    "silhouette": 0.431324
+  },
+  {
+    "user_id": 2289,
+    "cluster": 0,
+    "silhouette": 0.042196
+  },
+  {
+    "user_id": 2290,
+    "cluster": 0,
+    "silhouette": 0.090485
+  },
+  {
+    "user_id": 2298,
+    "cluster": 0,
+    "silhouette": 0.092256
+  },
+  {
+    "user_id": 2308,
+    "cluster": 1,
+    "silhouette": 0.21688
+  },
+  {
+    "user_id": 2321,
+    "cluster": 2,
+    "silhouette": 0.396732
+  },
+  {
+    "user_id": 2322,
+    "cluster": 0,
+    "silhouette": 0.444217
+  },
+  {
+    "user_id": 2330,
+    "cluster": 1,
+    "silhouette": 0.33098
+  },
+  {
+    "user_id": 2350,
+    "cluster": 1,
+    "silhouette": 0.201282
+  },
+  {
+    "user_id": 2353,
+    "cluster": 0,
+    "silhouette": 0.271205
+  },
+  {
+    "user_id": 2355,
+    "cluster": 0,
+    "silhouette": 0.082467
+  },
+  {
+    "user_id": 2380,
+    "cluster": 0,
+    "silhouette": 0.328942
+  },
+  {
+    "user_id": 2397,
+    "cluster": 0,
+    "silhouette": 0.143327
+  },
+  {
+    "user_id": 2401,
+    "cluster": 1,
+    "silhouette": 0.337509
+  },
+  {
+    "user_id": 2402,
+    "cluster": 1,
+    "silhouette": 0.078564
+  },
+  {
+    "user_id": 2407,
+    "cluster": 0,
+    "silhouette": 0.212491
+  },
+  {
+    "user_id": 2411,
+    "cluster": 1,
+    "silhouette": 0.109995
+  },
+  {
+    "user_id": 2462,
+    "cluster": 1,
+    "silhouette": 0.141534
+  },
+  {
+    "user_id": 2464,
+    "cluster": 0,
+    "silhouette": 0.346231
+  },
+  {
+    "user_id": 2468,
+    "cluster": 1,
+    "silhouette": 0.280392
+  },
+  {
+    "user_id": 2483,
+    "cluster": 1,
+    "silhouette": 0.051356
+  },
+  {
+    "user_id": 2489,
+    "cluster": 1,
+    "silhouette": 0.143614
+  },
+  {
+    "user_id": 2508,
+    "cluster": 1,
+    "silhouette": 0.213849
+  },
+  {
+    "user_id": 2516,
+    "cluster": 2,
+    "silhouette": 0.021509
+  },
+  {
+    "user_id": 2518,
+    "cluster": 1,
+    "silhouette": 0.213983
+  },
+  {
+    "user_id": 2533,
+    "cluster": 2,
+    "silhouette": 0.212196
+  },
+  {
+    "user_id": 2536,
+    "cluster": 2,
+    "silhouette": 0.216376
+  },
+  {
+    "user_id": 2566,
+    "cluster": 1,
+    "silhouette": 0.418923
+  },
+  {
+    "user_id": 2580,
+    "cluster": 2,
+    "silhouette": 0.369627
+  },
+  {
+    "user_id": 2605,
+    "cluster": 1,
+    "silhouette": 0.230366
+  },
+  {
+    "user_id": 2609,
+    "cluster": 0,
+    "silhouette": 0.191607
+  },
+  {
+    "user_id": 2619,
+    "cluster": 0,
+    "silhouette": 0.167833
+  },
+  {
+    "user_id": 2624,
+    "cluster": 1,
+    "silhouette": 0.24679
+  },
+  {
+    "user_id": 2648,
+    "cluster": 2,
+    "silhouette": 0.044699
+  },
+  {
+    "user_id": 2649,
+    "cluster": 2,
+    "silhouette": 0.276949
+  },
+  {
+    "user_id": 2691,
+    "cluster": 1,
+    "silhouette": 0.228821
+  },
+  {
+    "user_id": 2698,
+    "cluster": 2,
+    "silhouette": 0.253144
+  },
+  {
+    "user_id": 2712,
+    "cluster": 1,
+    "silhouette": 0.372861
+  },
+  {
+    "user_id": 2724,
+    "cluster": 2,
+    "silhouette": 0.142804
+  },
+  {
+    "user_id": 2734,
+    "cluster": 0,
+    "silhouette": 0.153076
+  },
+  {
+    "user_id": 2737,
+    "cluster": 0,
+    "silhouette": 0.059925
+  },
+  {
+    "user_id": 2761,
+    "cluster": 1,
+    "silhouette": 0.371355
+  },
+  {
+    "user_id": 2774,
+    "cluster": 1,
+    "silhouette": 0.095158
+  },
+  {
+    "user_id": 2777,
+    "cluster": 2,
+    "silhouette": 0.124102
+  },
+  {
+    "user_id": 2784,
+    "cluster": 0,
+    "silhouette": 0.301626
+  },
+  {
+    "user_id": 2793,
+    "cluster": 0,
+    "silhouette": 0.126306
+  },
+  {
+    "user_id": 2808,
+    "cluster": 1,
+    "silhouette": 0.171938
+  },
+  {
+    "user_id": 2809,
+    "cluster": 2,
+    "silhouette": 0.083713
+  },
+  {
+    "user_id": 2820,
+    "cluster": 0,
+    "silhouette": 0.233179
+  },
+  {
+    "user_id": 2822,
+    "cluster": 1,
+    "silhouette": 0.070887
+  },
+  {
+    "user_id": 2825,
+    "cluster": 0,
+    "silhouette": 0.432465
+  },
+  {
+    "user_id": 2832,
+    "cluster": 2,
+    "silhouette": 0.308643
+  },
+  {
+    "user_id": 2846,
+    "cluster": 2,
+    "silhouette": 0.298763
+  },
+  {
+    "user_id": 2848,
+    "cluster": 1,
+    "silhouette": 0.355997
+  },
+  {
+    "user_id": 2883,
+    "cluster": 0,
+    "silhouette": 0.146076
+  },
+  {
+    "user_id": 2888,
+    "cluster": 1,
+    "silhouette": 0.43258
+  },
+  {
+    "user_id": 2895,
+    "cluster": 0,
+    "silhouette": 0.070446
+  },
+  {
+    "user_id": 2915,
+    "cluster": 1,
+    "silhouette": 0.363609
+  },
+  {
+    "user_id": 2916,
+    "cluster": 2,
+    "silhouette": 0.124832
+  },
+  {
+    "user_id": 2927,
+    "cluster": 1,
+    "silhouette": 0.267588
+  },
+  {
+    "user_id": 2928,
+    "cluster": 1,
+    "silhouette": 0.157239
+  },
+  {
+    "user_id": 2938,
+    "cluster": 1,
+    "silhouette": 0.301254
+  },
+  {
+    "user_id": 2946,
+    "cluster": 1,
+    "silhouette": 0.134361
+  },
+  {
+    "user_id": 2974,
+    "cluster": 0,
+    "silhouette": 0.137965
+  },
+  {
+    "user_id": 2975,
+    "cluster": 0,
+    "silhouette": 0.405121
+  },
+  {
+    "user_id": 2978,
+    "cluster": 0,
+    "silhouette": 0.359108
+  },
+  {
+    "user_id": 2989,
+    "cluster": 1,
+    "silhouette": 0.240874
+  },
+  {
+    "user_id": 2996,
+    "cluster": 1,
+    "silhouette": 0.391061
+  },
+  {
+    "user_id": 2997,
+    "cluster": 0,
+    "silhouette": 0.251852
+  },
+  {
+    "user_id": 3002,
+    "cluster": 2,
+    "silhouette": 0.245803
+  },
+  {
+    "user_id": 3028,
+    "cluster": 1,
+    "silhouette": 0.245117
+  },
+  {
+    "user_id": 3033,
+    "cluster": 1,
+    "silhouette": 0.412775
+  },
+  {
+    "user_id": 3042,
+    "cluster": 0,
+    "silhouette": 0.387339
+  },
+  {
+    "user_id": 3045,
+    "cluster": 1,
+    "silhouette": 0.305751
+  },
+  {
+    "user_id": 3055,
+    "cluster": 1,
+    "silhouette": 0.410848
+  },
+  {
+    "user_id": 3067,
+    "cluster": 0,
+    "silhouette": 0.390681
+  },
+  {
+    "user_id": 3079,
+    "cluster": 0,
+    "silhouette": 0.226567
+  },
+  {
+    "user_id": 3080,
+    "cluster": 0,
+    "silhouette": 0.08789
+  },
+  {
+    "user_id": 3082,
+    "cluster": 0,
+    "silhouette": 0.305556
+  },
+  {
+    "user_id": 3084,
+    "cluster": 1,
+    "silhouette": -0.014686
+  },
+  {
+    "user_id": 3087,
+    "cluster": 1,
+    "silhouette": 0.054881
+  },
+  {
+    "user_id": 3106,
+    "cluster": 0,
+    "silhouette": 0.204722
+  },
+  {
+    "user_id": 3121,
+    "cluster": 1,
+    "silhouette": 0.288555
+  },
+  {
+    "user_id": 3134,
+    "cluster": 1,
+    "silhouette": 0.409301
+  },
+  {
+    "user_id": 3135,
+    "cluster": 0,
+    "silhouette": 0.374144
+  },
+  {
+    "user_id": 3147,
+    "cluster": 1,
+    "silhouette": 0.200822
+  },
+  {
+    "user_id": 3159,
+    "cluster": 0,
+    "silhouette": 0.155826
+  },
+  {
+    "user_id": 3167,
+    "cluster": 1,
+    "silhouette": 0.325928
+  },
+  {
+    "user_id": 3175,
+    "cluster": 0,
+    "silhouette": 0.420336
+  },
+  {
+    "user_id": 3193,
+    "cluster": 1,
+    "silhouette": 0.357096
+  },
+  {
+    "user_id": 3195,
+    "cluster": 1,
+    "silhouette": 0.276725
+  },
+  {
+    "user_id": 3205,
+    "cluster": 1,
+    "silhouette": 0.206552
+  },
+  {
+    "user_id": 3210,
+    "cluster": 0,
+    "silhouette": 0.371939
+  },
+  {
+    "user_id": 3226,
+    "cluster": 0,
+    "silhouette": 0.154615
+  },
+  {
+    "user_id": 3231,
+    "cluster": 1,
+    "silhouette": 0.056682
+  },
+  {
+    "user_id": 3263,
+    "cluster": 1,
+    "silhouette": 0.263735
+  },
+  {
+    "user_id": 3267,
+    "cluster": 2,
+    "silhouette": 0.296321
+  },
+  {
+    "user_id": 3281,
+    "cluster": 1,
+    "silhouette": 0.395851
+  },
+  {
+    "user_id": 3282,
+    "cluster": 0,
+    "silhouette": 0.180652
+  },
+  {
+    "user_id": 3287,
+    "cluster": 0,
+    "silhouette": 0.398056
+  },
+  {
+    "user_id": 3290,
+    "cluster": 1,
+    "silhouette": 0.018536
+  },
+  {
+    "user_id": 3301,
+    "cluster": 0,
+    "silhouette": 0.432832
+  },
+  {
+    "user_id": 3314,
+    "cluster": 1,
+    "silhouette": 0.371348
+  },
+  {
+    "user_id": 3317,
+    "cluster": 1,
+    "silhouette": 0.345745
+  },
+  {
+    "user_id": 3320,
+    "cluster": 1,
+    "silhouette": 0.145059
+  },
+  {
+    "user_id": 3322,
+    "cluster": 0,
+    "silhouette": 0.103437
+  },
+  {
+    "user_id": 3339,
+    "cluster": 0,
+    "silhouette": 0.348315
+  },
+  {
+    "user_id": 3343,
+    "cluster": 2,
+    "silhouette": 0.269515
+  },
+  {
+    "user_id": 3348,
+    "cluster": 2,
+    "silhouette": 0.014463
+  },
+  {
+    "user_id": 3350,
+    "cluster": 2,
+    "silhouette": 0.344558
+  },
+  {
+    "user_id": 3367,
+    "cluster": 0,
+    "silhouette": 0.393665
+  },
+  {
+    "user_id": 3377,
+    "cluster": 1,
+    "silhouette": 0.210617
+  },
+  {
+    "user_id": 3379,
+    "cluster": 2,
+    "silhouette": -0.038203
+  },
+  {
+    "user_id": 3380,
+    "cluster": 0,
+    "silhouette": 0.366203
+  },
+  {
+    "user_id": 3384,
+    "cluster": 1,
+    "silhouette": 0.028617
+  },
+  {
+    "user_id": 3402,
+    "cluster": 0,
+    "silhouette": 0.254565
+  },
+  {
+    "user_id": 3408,
+    "cluster": 1,
+    "silhouette": 0.400669
+  },
+  {
+    "user_id": 3428,
+    "cluster": 0,
+    "silhouette": 0.400504
+  },
+  {
+    "user_id": 3435,
+    "cluster": 1,
+    "silhouette": 0.085385
+  },
+  {
+    "user_id": 3458,
+    "cluster": 2,
+    "silhouette": 0.198936
+  },
+  {
+    "user_id": 3473,
+    "cluster": 0,
+    "silhouette": 0.226724
+  },
+  {
+    "user_id": 3476,
+    "cluster": 0,
+    "silhouette": 0.151628
+  },
+  {
+    "user_id": 3490,
+    "cluster": 0,
+    "silhouette": 0.129977
+  },
+  {
+    "user_id": 3503,
+    "cluster": 1,
+    "silhouette": 0.280374
+  },
+  {
+    "user_id": 3506,
+    "cluster": 1,
+    "silhouette": 0.170125
+  },
+  {
+    "user_id": 3509,
+    "cluster": 1,
+    "silhouette": 0.413184
+  },
+  {
+    "user_id": 3517,
+    "cluster": 2,
+    "silhouette": 0.123702
+  },
+  {
+    "user_id": 3519,
+    "cluster": 0,
+    "silhouette": 0.243423
+  },
+  {
+    "user_id": 3524,
+    "cluster": 0,
+    "silhouette": 0.154262
+  },
+  {
+    "user_id": 3525,
+    "cluster": 1,
+    "silhouette": 0.040697
+  },
+  {
+    "user_id": 3536,
+    "cluster": 1,
+    "silhouette": 0.293126
+  },
+  {
+    "user_id": 3539,
+    "cluster": 0,
+    "silhouette": 0.057894
+  },
+  {
+    "user_id": 3546,
+    "cluster": 0,
+    "silhouette": 0.176742
+  },
+  {
+    "user_id": 3562,
+    "cluster": 1,
+    "silhouette": 0.093652
+  },
+  {
+    "user_id": 3571,
+    "cluster": 1,
+    "silhouette": 0.313256
+  },
+  {
+    "user_id": 3574,
+    "cluster": 1,
+    "silhouette": -0.021013
+  },
+  {
+    "user_id": 3582,
+    "cluster": 1,
+    "silhouette": 0.266833
+  },
+  {
+    "user_id": 3588,
+    "cluster": 1,
+    "silhouette": 0.173402
+  },
+  {
+    "user_id": 3593,
+    "cluster": 2,
+    "silhouette": 0.352806
+  },
+  {
+    "user_id": 3620,
+    "cluster": 1,
+    "silhouette": 0.22441
+  },
+  {
+    "user_id": 3626,
+    "cluster": 1,
+    "silhouette": 0.394059
+  },
+  {
+    "user_id": 3653,
+    "cluster": 1,
+    "silhouette": 0.406718
+  },
+  {
+    "user_id": 3669,
+    "cluster": 1,
+    "silhouette": 0.073866
+  },
+  {
+    "user_id": 3674,
+    "cluster": 1,
+    "silhouette": 0.2608
+  },
+  {
+    "user_id": 3675,
+    "cluster": 1,
+    "silhouette": 0.092273
+  },
+  {
+    "user_id": 3696,
+    "cluster": 2,
+    "silhouette": 0.195375
+  },
+  {
+    "user_id": 3697,
+    "cluster": 1,
+    "silhouette": 0.42832
+  },
+  {
+    "user_id": 3700,
+    "cluster": 0,
+    "silhouette": 0.360581
+  },
+  {
+    "user_id": 3735,
+    "cluster": 2,
+    "silhouette": 0.0254
+  },
+  {
+    "user_id": 3746,
+    "cluster": 1,
+    "silhouette": 0.28077
+  },
+  {
+    "user_id": 3747,
+    "cluster": 0,
+    "silhouette": 0.109961
+  },
+  {
+    "user_id": 3749,
+    "cluster": 2,
+    "silhouette": 0.35573
+  },
+  {
+    "user_id": 3752,
+    "cluster": 0,
+    "silhouette": 0.18525
+  },
+  {
+    "user_id": 3756,
+    "cluster": 1,
+    "silhouette": 0.326819
+  },
+  {
+    "user_id": 3770,
+    "cluster": 2,
+    "silhouette": 0.02779
+  },
+  {
+    "user_id": 3790,
+    "cluster": 1,
+    "silhouette": 0.161153
+  },
+  {
+    "user_id": 3792,
+    "cluster": 1,
+    "silhouette": 0.297244
+  },
+  {
+    "user_id": 3815,
+    "cluster": 2,
+    "silhouette": 0.058938
+  },
+  {
+    "user_id": 3824,
+    "cluster": 1,
+    "silhouette": 0.357494
+  },
+  {
+    "user_id": 3827,
+    "cluster": 1,
+    "silhouette": 0.320712
+  },
+  {
+    "user_id": 3835,
+    "cluster": 0,
+    "silhouette": 0.273356
+  },
+  {
+    "user_id": 3846,
+    "cluster": 2,
+    "silhouette": 0.151556
+  },
+  {
+    "user_id": 3850,
+    "cluster": 0,
+    "silhouette": 0.280472
+  },
+  {
+    "user_id": 3884,
+    "cluster": 0,
+    "silhouette": 0.156197
+  },
+  {
+    "user_id": 3887,
+    "cluster": 0,
+    "silhouette": 0.101366
+  },
+  {
+    "user_id": 3895,
+    "cluster": 0,
+    "silhouette": 0.17142
+  },
+  {
+    "user_id": 3898,
+    "cluster": 0,
+    "silhouette": 0.285374
+  },
+  {
+    "user_id": 3910,
+    "cluster": 1,
+    "silhouette": 0.323497
+  },
+  {
+    "user_id": 3916,
+    "cluster": 0,
+    "silhouette": 0.072858
+  },
+  {
+    "user_id": 3919,
+    "cluster": 1,
+    "silhouette": 0.298846
+  },
+  {
+    "user_id": 3925,
+    "cluster": 1,
+    "silhouette": 0.395745
+  },
+  {
+    "user_id": 3936,
+    "cluster": 0,
+    "silhouette": 0.23099
+  },
+  {
+    "user_id": 3938,
+    "cluster": 0,
+    "silhouette": 0.012428
+  },
+  {
+    "user_id": 3960,
+    "cluster": 0,
+    "silhouette": 0.209573
+  },
+  {
+    "user_id": 3967,
+    "cluster": 0,
+    "silhouette": 0.38092
+  },
+  {
+    "user_id": 4005,
+    "cluster": 1,
+    "silhouette": 0.20606
+  },
+  {
+    "user_id": 4007,
+    "cluster": 0,
+    "silhouette": 0.056095
+  },
+  {
+    "user_id": 4016,
+    "cluster": 1,
+    "silhouette": 0.149243
+  },
+  {
+    "user_id": 4022,
+    "cluster": 1,
+    "silhouette": 0.394431
+  },
+  {
+    "user_id": 4028,
+    "cluster": 2,
+    "silhouette": 0.119536
+  },
+  {
+    "user_id": 4040,
+    "cluster": 1,
+    "silhouette": 0.222459
+  },
+  {
+    "user_id": 4072,
+    "cluster": 0,
+    "silhouette": 0.372183
+  },
+  {
+    "user_id": 4079,
+    "cluster": 1,
+    "silhouette": 0.232996
+  },
+  {
+    "user_id": 4082,
+    "cluster": 0,
+    "silhouette": 0.245889
+  },
+  {
+    "user_id": 4085,
+    "cluster": 0,
+    "silhouette": 0.058199
+  },
+  {
+    "user_id": 4090,
+    "cluster": 0,
+    "silhouette": 0.360641
+  },
+  {
+    "user_id": 4111,
+    "cluster": 0,
+    "silhouette": 0.001195
+  },
+  {
+    "user_id": 4128,
+    "cluster": 0,
+    "silhouette": 0.203463
+  },
+  {
+    "user_id": 4131,
+    "cluster": 1,
+    "silhouette": 0.353282
+  },
+  {
+    "user_id": 4133,
+    "cluster": 1,
+    "silhouette": 0.261922
+  },
+  {
+    "user_id": 4134,
+    "cluster": 0,
+    "silhouette": 0.263403
+  },
+  {
+    "user_id": 4137,
+    "cluster": 2,
+    "silhouette": 0.3781
+  },
+  {
+    "user_id": 4149,
+    "cluster": 0,
+    "silhouette": 0.328105
+  },
+  {
+    "user_id": 4153,
+    "cluster": 1,
+    "silhouette": 0.263401
+  },
+  {
+    "user_id": 4162,
+    "cluster": 0,
+    "silhouette": 0.411572
+  },
+  {
+    "user_id": 4170,
+    "cluster": 0,
+    "silhouette": 0.372106
+  },
+  {
+    "user_id": 4222,
+    "cluster": 0,
+    "silhouette": 0.161145
+  },
+  {
+    "user_id": 4233,
+    "cluster": 0,
+    "silhouette": 0.268931
+  },
+  {
+    "user_id": 4235,
+    "cluster": 0,
+    "silhouette": 0.175749
+  },
+  {
+    "user_id": 4258,
+    "cluster": 2,
+    "silhouette": 0.22942
+  },
+  {
+    "user_id": 4279,
+    "cluster": 1,
+    "silhouette": 0.397092
+  },
+  {
+    "user_id": 4286,
+    "cluster": 1,
+    "silhouette": 0.051059
+  },
+  {
+    "user_id": 4289,
+    "cluster": 1,
+    "silhouette": 0.275557
+  },
+  {
+    "user_id": 4291,
+    "cluster": 1,
+    "silhouette": 0.388902
+  },
+  {
+    "user_id": 4298,
+    "cluster": 1,
+    "silhouette": 0.021364
+  },
+  {
+    "user_id": 4310,
+    "cluster": 1,
+    "silhouette": 0.00868
+  },
+  {
+    "user_id": 4318,
+    "cluster": 1,
+    "silhouette": 0.155877
+  },
+  {
+    "user_id": 4320,
+    "cluster": 1,
+    "silhouette": 0.358419
+  },
+  {
+    "user_id": 4343,
+    "cluster": 0,
+    "silhouette": 0.344331
+  },
+  {
+    "user_id": 4344,
+    "cluster": 0,
+    "silhouette": 0.205034
+  },
+  {
+    "user_id": 4354,
+    "cluster": 1,
+    "silhouette": 0.28095
+  },
+  {
+    "user_id": 4362,
+    "cluster": 0,
+    "silhouette": 0.113709
+  },
+  {
+    "user_id": 4375,
+    "cluster": 1,
+    "silhouette": 0.04929
+  },
+  {
+    "user_id": 4376,
+    "cluster": 1,
+    "silhouette": 0.200448
+  },
+  {
+    "user_id": 4380,
+    "cluster": 1,
+    "silhouette": -0.033745
+  },
+  {
+    "user_id": 4400,
+    "cluster": 0,
+    "silhouette": -0.014363
+  },
+  {
+    "user_id": 4404,
+    "cluster": 0,
+    "silhouette": 0.332581
+  },
+  {
+    "user_id": 4407,
+    "cluster": 0,
+    "silhouette": 0.391099
+  },
+  {
+    "user_id": 4409,
+    "cluster": 2,
+    "silhouette": 0.112436
+  },
+  {
+    "user_id": 4416,
+    "cluster": 1,
+    "silhouette": 0.219463
+  },
+  {
+    "user_id": 4417,
+    "cluster": 1,
+    "silhouette": 0.363519
+  },
+  {
+    "user_id": 4426,
+    "cluster": 2,
+    "silhouette": 0.269733
+  },
+  {
+    "user_id": 4432,
+    "cluster": 2,
+    "silhouette": 0.030562
+  },
+  {
+    "user_id": 4433,
+    "cluster": 1,
+    "silhouette": 0.410553
+  },
+  {
+    "user_id": 4445,
+    "cluster": 1,
+    "silhouette": 0.381747
+  },
+  {
+    "user_id": 4455,
+    "cluster": 1,
+    "silhouette": 0.098704
+  },
+  {
+    "user_id": 4457,
+    "cluster": 1,
+    "silhouette": 0.009595
+  },
+  {
+    "user_id": 4466,
+    "cluster": 0,
+    "silhouette": 0.183848
+  },
+  {
+    "user_id": 4510,
+    "cluster": 1,
+    "silhouette": 0.128685
+  },
+  {
+    "user_id": 4520,
+    "cluster": 1,
+    "silhouette": 0.328642
+  },
+  {
+    "user_id": 4531,
+    "cluster": 1,
+    "silhouette": 0.20591
+  },
+  {
+    "user_id": 4543,
+    "cluster": 0,
+    "silhouette": 0.281773
+  },
+  {
+    "user_id": 4557,
+    "cluster": 0,
+    "silhouette": 0.384216
+  },
+  {
+    "user_id": 4561,
+    "cluster": 1,
+    "silhouette": 0.016662
+  },
+  {
+    "user_id": 4568,
+    "cluster": 0,
+    "silhouette": 0.286019
+  },
+  {
+    "user_id": 4573,
+    "cluster": 0,
+    "silhouette": 0.402584
+  },
+  {
+    "user_id": 4578,
+    "cluster": 1,
+    "silhouette": 0.191828
+  },
+  {
+    "user_id": 4586,
+    "cluster": 2,
+    "silhouette": 0.36868
+  },
+  {
+    "user_id": 4593,
+    "cluster": 0,
+    "silhouette": 0.298486
+  },
+  {
+    "user_id": 4598,
+    "cluster": 0,
+    "silhouette": 0.143592
+  },
+  {
+    "user_id": 4611,
+    "cluster": 0,
+    "silhouette": 0.408691
+  },
+  {
+    "user_id": 4617,
+    "cluster": 1,
+    "silhouette": 0.168537
+  },
+  {
+    "user_id": 4620,
+    "cluster": 0,
+    "silhouette": 0.459279
+  },
+  {
+    "user_id": 4624,
+    "cluster": 2,
+    "silhouette": 0.212111
+  },
+  {
+    "user_id": 4632,
+    "cluster": 1,
+    "silhouette": 0.081773
+  },
+  {
+    "user_id": 4637,
+    "cluster": 0,
+    "silhouette": 0.054474
+  },
+  {
+    "user_id": 4675,
+    "cluster": 0,
+    "silhouette": 0.101543
+  },
+  {
+    "user_id": 4685,
+    "cluster": 0,
+    "silhouette": 0.43081
+  },
+  {
+    "user_id": 4688,
+    "cluster": 2,
+    "silhouette": 0.014312
+  },
+  {
+    "user_id": 4705,
+    "cluster": 0,
+    "silhouette": 0.180802
+  },
+  {
+    "user_id": 4711,
+    "cluster": 1,
+    "silhouette": 0.400523
+  },
+  {
+    "user_id": 4718,
+    "cluster": 2,
+    "silhouette": 0.042237
+  },
+  {
+    "user_id": 4726,
+    "cluster": 0,
+    "silhouette": 0.371116
+  },
+  {
+    "user_id": 4736,
+    "cluster": 0,
+    "silhouette": 0.311944
+  },
+  {
+    "user_id": 4740,
+    "cluster": 2,
+    "silhouette": 0.098834
+  },
+  {
+    "user_id": 4742,
+    "cluster": 1,
+    "silhouette": 0.057847
+  },
+  {
+    "user_id": 4752,
+    "cluster": 2,
+    "silhouette": 0.117497
+  },
+  {
+    "user_id": 4754,
+    "cluster": 2,
+    "silhouette": 0.044591
+  },
+  {
+    "user_id": 4765,
+    "cluster": 0,
+    "silhouette": 0.11806
+  },
+  {
+    "user_id": 4770,
+    "cluster": 2,
+    "silhouette": 0.056645
+  },
+  {
+    "user_id": 4773,
+    "cluster": 1,
+    "silhouette": 0.188519
+  },
+  {
+    "user_id": 4792,
+    "cluster": 0,
+    "silhouette": 0.160083
+  },
+  {
+    "user_id": 4793,
+    "cluster": 0,
+    "silhouette": 0.315282
+  },
+  {
+    "user_id": 4794,
+    "cluster": 1,
+    "silhouette": 0.286657
+  },
+  {
+    "user_id": 4795,
+    "cluster": 0,
+    "silhouette": 0.264408
+  },
+  {
+    "user_id": 4800,
+    "cluster": 1,
+    "silhouette": 0.294123
+  },
+  {
+    "user_id": 4807,
+    "cluster": 0,
+    "silhouette": 0.069667
+  },
+  {
+    "user_id": 4823,
+    "cluster": 0,
+    "silhouette": 0.213524
+  },
+  {
+    "user_id": 4830,
+    "cluster": 1,
+    "silhouette": 0.390148
+  },
+  {
+    "user_id": 4837,
+    "cluster": 1,
+    "silhouette": 0.069023
+  },
+  {
+    "user_id": 4859,
+    "cluster": 2,
+    "silhouette": 0.210141
+  },
+  {
+    "user_id": 4863,
+    "cluster": 2,
+    "silhouette": 0.322869
+  },
+  {
+    "user_id": 4868,
+    "cluster": 1,
+    "silhouette": 0.377395
+  },
+  {
+    "user_id": 4869,
+    "cluster": 0,
+    "silhouette": 0.351812
+  },
+  {
+    "user_id": 4888,
+    "cluster": 0,
+    "silhouette": 0.324937
+  },
+  {
+    "user_id": 4897,
+    "cluster": 1,
+    "silhouette": 0.43662
+  },
+  {
+    "user_id": 4899,
+    "cluster": 1,
+    "silhouette": 0.112132
+  },
+  {
+    "user_id": 4906,
+    "cluster": 0,
+    "silhouette": 0.047385
+  },
+  {
+    "user_id": 4921,
+    "cluster": 1,
+    "silhouette": 0.12634
+  },
+  {
+    "user_id": 4930,
+    "cluster": 1,
+    "silhouette": 0.104855
+  },
+  {
+    "user_id": 4934,
+    "cluster": 2,
+    "silhouette": 0.093905
+  },
+  {
+    "user_id": 4937,
+    "cluster": 0,
+    "silhouette": 0.394673
+  },
+  {
+    "user_id": 4954,
+    "cluster": 2,
+    "silhouette": 0.345914
+  },
+  {
+    "user_id": 4956,
+    "cluster": 0,
+    "silhouette": 0.337162
+  },
+  {
+    "user_id": 4958,
+    "cluster": 1,
+    "silhouette": 0.116031
+  },
+  {
+    "user_id": 4984,
+    "cluster": 0,
+    "silhouette": 0.351193
+  },
+  {
+    "user_id": 5001,
+    "cluster": 1,
+    "silhouette": 0.182589
+  },
+  {
+    "user_id": 5004,
+    "cluster": 2,
+    "silhouette": 0.320458
+  },
+  {
+    "user_id": 5005,
+    "cluster": 0,
+    "silhouette": 0.321603
+  },
+  {
+    "user_id": 5010,
+    "cluster": 0,
+    "silhouette": 0.18864
+  },
+  {
+    "user_id": 5011,
+    "cluster": 1,
+    "silhouette": 0.368486
+  },
+  {
+    "user_id": 5023,
+    "cluster": 0,
+    "silhouette": 0.061757
+  },
+  {
+    "user_id": 5033,
+    "cluster": 2,
+    "silhouette": 0.086303
+  },
+  {
+    "user_id": 5037,
+    "cluster": 0,
+    "silhouette": 0.146765
+  },
+  {
+    "user_id": 5044,
+    "cluster": 0,
+    "silhouette": 0.137903
+  },
+  {
+    "user_id": 5063,
+    "cluster": 2,
+    "silhouette": -0.036485
+  },
+  {
+    "user_id": 5086,
+    "cluster": 0,
+    "silhouette": 0.371023
+  },
+  {
+    "user_id": 5102,
+    "cluster": 1,
+    "silhouette": 0.376673
+  },
+  {
+    "user_id": 5104,
+    "cluster": 1,
+    "silhouette": 0.344666
+  },
+  {
+    "user_id": 5111,
+    "cluster": 0,
+    "silhouette": 0.395412
+  },
+  {
+    "user_id": 5112,
+    "cluster": 1,
+    "silhouette": 0.301572
+  },
+  {
+    "user_id": 5113,
+    "cluster": 0,
+    "silhouette": 0.307775
+  },
+  {
+    "user_id": 5124,
+    "cluster": 0,
+    "silhouette": 0.304023
+  },
+  {
+    "user_id": 5135,
+    "cluster": 2,
+    "silhouette": -0.029221
+  },
+  {
+    "user_id": 5161,
+    "cluster": 1,
+    "silhouette": 0.124376
+  },
+  {
+    "user_id": 5165,
+    "cluster": 0,
+    "silhouette": 0.162103
+  },
+  {
+    "user_id": 5200,
+    "cluster": 1,
+    "silhouette": 0.347246
+  },
+  {
+    "user_id": 5207,
+    "cluster": 0,
+    "silhouette": 0.036162
+  },
+  {
+    "user_id": 5208,
+    "cluster": 1,
+    "silhouette": 0.314447
+  },
+  {
+    "user_id": 5222,
+    "cluster": 1,
+    "silhouette": 0.112433
+  },
+  {
+    "user_id": 5232,
+    "cluster": 1,
+    "silhouette": 0.423091
+  },
+  {
+    "user_id": 5239,
+    "cluster": 0,
+    "silhouette": 0.439264
+  },
+  {
+    "user_id": 5248,
+    "cluster": 2,
+    "silhouette": 0.384804
+  },
+  {
+    "user_id": 5251,
+    "cluster": 2,
+    "silhouette": 0.008329
+  },
+  {
+    "user_id": 5253,
+    "cluster": 0,
+    "silhouette": 0.047513
+  },
+  {
+    "user_id": 5265,
+    "cluster": 0,
+    "silhouette": 0.409761
+  },
+  {
+    "user_id": 5272,
+    "cluster": 2,
+    "silhouette": 0.143904
+  },
+  {
+    "user_id": 5278,
+    "cluster": 1,
+    "silhouette": 0.335682
+  },
+  {
+    "user_id": 5289,
+    "cluster": 0,
+    "silhouette": 0.311357
+  },
+  {
+    "user_id": 5300,
+    "cluster": 2,
+    "silhouette": 0.019987
+  },
+  {
+    "user_id": 5310,
+    "cluster": 0,
+    "silhouette": 0.099586
+  },
+  {
+    "user_id": 5316,
+    "cluster": 2,
+    "silhouette": 0.105922
+  },
+  {
+    "user_id": 5319,
+    "cluster": 1,
+    "silhouette": 0.393133
+  },
+  {
+    "user_id": 5323,
+    "cluster": 1,
+    "silhouette": 0.25696
+  },
+  {
+    "user_id": 5327,
+    "cluster": 1,
+    "silhouette": 0.20971
+  },
+  {
+    "user_id": 5352,
+    "cluster": 0,
+    "silhouette": 0.072793
+  },
+  {
+    "user_id": 5359,
+    "cluster": 1,
+    "silhouette": 0.297827
+  },
+  {
+    "user_id": 5362,
+    "cluster": 2,
+    "silhouette": 0.052359
+  },
+  {
+    "user_id": 5371,
+    "cluster": 0,
+    "silhouette": 0.379016
+  },
+  {
+    "user_id": 5390,
+    "cluster": 1,
+    "silhouette": 0.348105
+  },
+  {
+    "user_id": 5402,
+    "cluster": 0,
+    "silhouette": -0.012975
+  },
+  {
+    "user_id": 5405,
+    "cluster": 0,
+    "silhouette": 0.410696
+  },
+  {
+    "user_id": 5408,
+    "cluster": 1,
+    "silhouette": 0.244671
+  },
+  {
+    "user_id": 5415,
+    "cluster": 2,
+    "silhouette": 0.199353
+  },
+  {
+    "user_id": 5421,
+    "cluster": 0,
+    "silhouette": 0.401313
+  },
+  {
+    "user_id": 5423,
+    "cluster": 0,
+    "silhouette": 0.275851
+  },
+  {
+    "user_id": 5424,
+    "cluster": 0,
+    "silhouette": 0.358017
+  },
+  {
+    "user_id": 5427,
+    "cluster": 0,
+    "silhouette": 0.235007
+  },
+  {
+    "user_id": 5428,
+    "cluster": 0,
+    "silhouette": 0.382021
+  },
+  {
+    "user_id": 5429,
+    "cluster": 0,
+    "silhouette": 0.247211
+  },
+  {
+    "user_id": 5435,
+    "cluster": 1,
+    "silhouette": 0.245858
+  },
+  {
+    "user_id": 5455,
+    "cluster": 1,
+    "silhouette": 0.402844
+  },
+  {
+    "user_id": 5460,
+    "cluster": 0,
+    "silhouette": 0.372423
+  },
+  {
+    "user_id": 5461,
+    "cluster": 2,
+    "silhouette": 0.365861
+  },
+  {
+    "user_id": 5464,
+    "cluster": 0,
+    "silhouette": 0.431938
+  },
+  {
+    "user_id": 5468,
+    "cluster": 0,
+    "silhouette": 0.148659
+  },
+  {
+    "user_id": 5469,
+    "cluster": 1,
+    "silhouette": 0.207995
+  },
+  {
+    "user_id": 5470,
+    "cluster": 0,
+    "silhouette": 0.404642
+  },
+  {
+    "user_id": 5472,
+    "cluster": 1,
+    "silhouette": 0.378705
+  },
+  {
+    "user_id": 5473,
+    "cluster": 1,
+    "silhouette": 0.376904
+  },
+  {
+    "user_id": 5485,
+    "cluster": 1,
+    "silhouette": 0.343692
+  },
+  {
+    "user_id": 5491,
+    "cluster": 0,
+    "silhouette": 0.211935
+  },
+  {
+    "user_id": 5492,
+    "cluster": 1,
+    "silhouette": 0.135244
+  },
+  {
+    "user_id": 5493,
+    "cluster": 0,
+    "silhouette": 0.296647
+  },
+  {
+    "user_id": 5494,
+    "cluster": 0,
+    "silhouette": 0.100341
+  },
+  {
+    "user_id": 5496,
+    "cluster": 0,
+    "silhouette": 0.129657
+  },
+  {
+    "user_id": 5500,
+    "cluster": 0,
+    "silhouette": 0.241288
+  },
+  {
+    "user_id": 5501,
+    "cluster": 2,
+    "silhouette": -0.02235
+  },
+  {
+    "user_id": 5502,
+    "cluster": 0,
+    "silhouette": 0.40636
+  },
+  {
+    "user_id": 5503,
+    "cluster": 2,
+    "silhouette": -0.021337
+  },
+  {
+    "user_id": 5512,
+    "cluster": 1,
+    "silhouette": 0.305813
+  },
+  {
+    "user_id": 5534,
+    "cluster": 1,
+    "silhouette": 0.316957
+  },
+  {
+    "user_id": 5535,
+    "cluster": 0,
+    "silhouette": 0.115236
+  },
+  {
+    "user_id": 5539,
+    "cluster": 0,
+    "silhouette": 0.118271
+  },
+  {
+    "user_id": 5540,
+    "cluster": 1,
+    "silhouette": 0.293339
+  },
+  {
+    "user_id": 5567,
+    "cluster": 0,
+    "silhouette": 0.400319
+  },
+  {
+    "user_id": 5574,
+    "cluster": 1,
+    "silhouette": 0.265928
+  },
+  {
+    "user_id": 5596,
+    "cluster": 1,
+    "silhouette": 0.091583
+  },
+  {
+    "user_id": 5602,
+    "cluster": 1,
+    "silhouette": 0.065836
+  },
+  {
+    "user_id": 5603,
+    "cluster": 0,
+    "silhouette": 0.133142
+  },
+  {
+    "user_id": 5615,
+    "cluster": 2,
+    "silhouette": 0.144078
+  },
+  {
+    "user_id": 5623,
+    "cluster": 1,
+    "silhouette": 0.157234
+  },
+  {
+    "user_id": 5638,
+    "cluster": 0,
+    "silhouette": 0.325824
+  },
+  {
+    "user_id": 5650,
+    "cluster": 1,
+    "silhouette": 0.112395
+  },
+  {
+    "user_id": 5658,
+    "cluster": 1,
+    "silhouette": 0.294213
+  },
+  {
+    "user_id": 5667,
+    "cluster": 0,
+    "silhouette": 0.242999
+  },
+  {
+    "user_id": 5668,
+    "cluster": 1,
+    "silhouette": 0.307318
+  },
+  {
+    "user_id": 5677,
+    "cluster": 0,
+    "silhouette": 0.340829
+  },
+  {
+    "user_id": 5678,
+    "cluster": 1,
+    "silhouette": 0.259307
+  },
+  {
+    "user_id": 5687,
+    "cluster": 1,
+    "silhouette": 0.351031
+  },
+  {
+    "user_id": 5689,
+    "cluster": 0,
+    "silhouette": 0.06803
+  },
+  {
+    "user_id": 5692,
+    "cluster": 0,
+    "silhouette": 0.193455
+  },
+  {
+    "user_id": 5706,
+    "cluster": 2,
+    "silhouette": -0.059002
+  },
+  {
+    "user_id": 5714,
+    "cluster": 0,
+    "silhouette": 0.064904
+  },
+  {
+    "user_id": 5717,
+    "cluster": 0,
+    "silhouette": 0.086625
+  },
+  {
+    "user_id": 5750,
+    "cluster": 0,
+    "silhouette": 0.314195
+  },
+  {
+    "user_id": 5751,
+    "cluster": 2,
+    "silhouette": 0.149746
+  },
+  {
+    "user_id": 5755,
+    "cluster": 0,
+    "silhouette": 0.368184
+  },
+  {
+    "user_id": 5762,
+    "cluster": 1,
+    "silhouette": 0.15084
+  },
+  {
+    "user_id": 5764,
+    "cluster": 2,
+    "silhouette": 0.048276
+  },
+  {
+    "user_id": 5775,
+    "cluster": 2,
+    "silhouette": -0.066194
+  },
+  {
+    "user_id": 5777,
+    "cluster": 0,
+    "silhouette": 0.330129
+  },
+  {
+    "user_id": 5791,
+    "cluster": 0,
+    "silhouette": 0.308755
+  },
+  {
+    "user_id": 5794,
+    "cluster": 2,
+    "silhouette": 0.371024
+  },
+  {
+    "user_id": 5795,
+    "cluster": 0,
+    "silhouette": 0.247284
+  },
+  {
+    "user_id": 5812,
+    "cluster": 0,
+    "silhouette": 0.300792
+  },
+  {
+    "user_id": 5827,
+    "cluster": 1,
+    "silhouette": 0.398752
+  },
+  {
+    "user_id": 5845,
+    "cluster": 0,
+    "silhouette": 0.241609
+  },
+  {
+    "user_id": 5853,
+    "cluster": 1,
+    "silhouette": 0.200193
+  },
+  {
+    "user_id": 5871,
+    "cluster": 0,
+    "silhouette": 0.344897
+  },
+  {
+    "user_id": 5875,
+    "cluster": 1,
+    "silhouette": 0.374772
+  },
+  {
+    "user_id": 5881,
+    "cluster": 0,
+    "silhouette": 0.085336
+  },
+  {
+    "user_id": 5885,
+    "cluster": 1,
+    "silhouette": 0.165874
+  },
+  {
+    "user_id": 5896,
+    "cluster": 2,
+    "silhouette": 0.355173
+  },
+  {
+    "user_id": 5917,
+    "cluster": 1,
+    "silhouette": 0.459994
+  },
+  {
+    "user_id": 5924,
+    "cluster": 1,
+    "silhouette": 0.332173
+  },
+  {
+    "user_id": 5927,
+    "cluster": 0,
+    "silhouette": 0.300826
+  },
+  {
+    "user_id": 5982,
+    "cluster": 1,
+    "silhouette": 0.401504
+  },
+  {
+    "user_id": 5985,
+    "cluster": 0,
+    "silhouette": 0.215265
+  },
+  {
+    "user_id": 5989,
+    "cluster": 2,
+    "silhouette": 0.161933
+  },
+  {
+    "user_id": 5990,
+    "cluster": 0,
+    "silhouette": 0.284516
+  },
+  {
+    "user_id": 5994,
+    "cluster": 1,
+    "silhouette": 0.355166
+  },
+  {
+    "user_id": 6014,
+    "cluster": 1,
+    "silhouette": 0.13633
+  },
+  {
+    "user_id": 6024,
+    "cluster": 1,
+    "silhouette": 0.407215
+  }
+]

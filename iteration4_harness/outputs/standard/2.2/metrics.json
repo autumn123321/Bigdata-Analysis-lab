@@ -1,0 +1,98 @@
+{
+  "task_id": "2.2",
+  "title": "批量降维 (10 类)",
+  "family": "dim_reduction",
+  "mode": "standard",
+  "model": "deepseek-v4-flash",
+  "temperature": 0.0,
+  "prompt": "请依次针对以下 10 种电影类型偏好用户完成 PCA 降维与近邻检索保留评估（任务 2.2）：\nAction, Adventure, Animation, Comedy, Crime, Drama, Horror, Romance, Sci-Fi, Thriller。\n必须对每种类型逐一调用单类降维评估工具（共 10 次），不得跳过任何类型。\n最后请输出一张统一的 Markdown 汇总表格，每类一行，包含：电影类型、状态、fit/val/test 人数、推荐维数 d、压缩比例、测试保留率、测试重构 RMSE、验收状态、回退候选数、抽查人数、最差用户编号与保留数（若某类型异常或样本不足，须在表中保留原因，不得跳过）。",
+  "llm_calls": 11,
+  "model_tool_calls": 10,
+  "actual_business_tool_calls": 10,
+  "expected_business_tool_calls": 10,
+  "prompt_tokens": 237406,
+  "completion_tokens": 1269,
+  "total_tokens": 238675,
+  "wall_seconds": 28.783,
+  "per_turn_usage": [
+    {
+      "turn": 1,
+      "prompt_tokens": 588,
+      "completion_tokens": 59,
+      "total_tokens": 647
+    },
+    {
+      "turn": 2,
+      "prompt_tokens": 4806,
+      "completion_tokens": 41,
+      "total_tokens": 4847
+    },
+    {
+      "turn": 3,
+      "prompt_tokens": 8992,
+      "completion_tokens": 40,
+      "total_tokens": 9032
+    },
+    {
+      "turn": 4,
+      "prompt_tokens": 13181,
+      "completion_tokens": 41,
+      "total_tokens": 13222
+    },
+    {
+      "turn": 5,
+      "prompt_tokens": 17372,
+      "completion_tokens": 41,
+      "total_tokens": 17413
+    },
+    {
+      "turn": 6,
+      "prompt_tokens": 21585,
+      "completion_tokens": 41,
+      "total_tokens": 21626
+    },
+    {
+      "turn": 7,
+      "prompt_tokens": 25794,
+      "completion_tokens": 41,
+      "total_tokens": 25835
+    },
+    {
+      "turn": 8,
+      "prompt_tokens": 29991,
+      "completion_tokens": 41,
+      "total_tokens": 30032
+    },
+    {
+      "turn": 9,
+      "prompt_tokens": 34174,
+      "completion_tokens": 41,
+      "total_tokens": 34215
+    },
+    {
+      "turn": 10,
+      "prompt_tokens": 38358,
+      "completion_tokens": 42,
+      "total_tokens": 38400
+    },
+    {
+      "turn": 11,
+      "prompt_tokens": 42565,
+      "completion_tokens": 841,
+      "total_tokens": 43406
+    }
+  ],
+  "actual_call_genres": [
+    "Action",
+    "Adventure",
+    "Animation",
+    "Comedy",
+    "Crime",
+    "Drama",
+    "Horror",
+    "Romance",
+    "Sci-Fi",
+    "Thriller"
+  ],
+  "final_reply": "10 种类型已全部逐一调用评估工具完成。以下为统一汇总表（所有数值均直接取自工具返回字段）：\n\n| 电影类型 | 状态 | fit/val/test 人数 | 推荐维数 d | 压缩比例 | 测试保留率 | 测试重构 RMSE | 验收状态 | 回退候选数 | 抽查人数 | 最差用户编号与保留数 |\n|---|---|---|---|---|---|---|---|---|---|---|\n| Action | completed | 2435 / 608 / 749 | 10 | 0.444444 | 0.818558 | 0.008437 | 通过 | 6 | 32 | 3408（保留 3） |\n| Adventure | completed | 1960 / 458 / 580 | 10 | 0.444444 | 0.830862 | 0.008185 | 通过 | 8 | 32 | 308（保留 6） |\n| Animation | completed | 802 / 195 / 246 | 10 | 0.444444 | 0.860976 | 0.006970 | 通过 | 9 | 32 | 2223（保留 6） |\n| Comedy | completed | 2850 / 697 / 859 | 10 | 0.444444 | 0.805704 | 0.009322 | 通过 | 9 | 32 | 2308（保留 5） |\n| Crime | completed | 1556 / 367 / 443 | 10 | 0.444444 | 0.841535 | 0.007668 | 通过 | 8 | 32 | 3653（保留 6） |\n| Drama | completed | 3007 / 748 / 925 | 10 | 0.444444 | 0.797622 | 0.010218 | 需复核 | 12 | 32 | 207（保留 6） |\n| Horror | completed | 1000 / 244 / 300 | 10 | 0.444444 | 0.874667 | 0.006802 | 通过 | 4 | 32 | 5112（保留 4） |\n| Romance | completed | 2081 / 490 / 613 | 10 | 0.444444 | 0.823980 | 0.008512 | 通过 | 7 | 32 | 3408（保留 3） |\n| Sci-Fi | completed | 2019 / 481 / 606 | 10 | 0.444444 | 0.836469 | 0.008053 | 通过 | 6 | 32 | 1133（保留 6） |\n| Thriller | completed | 2403 / 605 / 731 | 10 | 0.444444 | 0.814501 | 0.009516 | 通过 | 7 | 32 | 3747（保留 6） |\n\n补充说明（均来自工具返回）：\n- 10 种类型 status 均为 `completed`，无异常、无样本不足，故表中无原因备注项。\n- 所有类型均在 d=10 处首次满足 80% 累计解释方差阈值（`meets_80_threshold: true`），故 `selected_d` 均为 10，`compression_ratio` 均为 0.444444。\n- 唯一验收状态非“通过”的是 **Drama**：`acceptance_status` 为“需复核”，其测试保留率 0.797622 低于 0.80，且回退候选数最多（12）。\n- 最差用户保留数最低的是 **Action** 与 **Romance** 的 user 3408（均仅保留 3 个），其次为 **Horror** 的 user 5112（保留 4）、**Comedy** 的 user 2308（保留 5）。"
+}
