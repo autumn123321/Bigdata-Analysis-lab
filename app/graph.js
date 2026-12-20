@@ -16,7 +16,14 @@ const kgLabels = {
   modularity:'加权模块度',internal_weight_fraction:'社区内边权占比',nodes:'有连接的节点数',edges:'无向边数',
   components:'连通分量',iterations:'实际迭代次数',last_L1_change:'最后两轮 L1 差',probability_sum:'概率总和'
 };
-let kgVersion = '', kgResults = [], kgBusy = false, graphGeneration = 0;
+let kgVersion = '', kgBusy = false, graphGeneration = 0;
+let locating = false, graphVisit = null, activeMode = 'rec', runningMode = null;
+const graphTrail = [];
+const resultsByMode = new Map();
+const modeNames = {rec:'电影推荐',comm:'社区发现',link:'链接排名'};
+const entityNames = {user:'用户',movie:'电影',genre:'类型'};
+const networkEmpty = '<p class="workspace-empty">选择实体后点击「定位节点」。</p>';
+const resultsEmpty = '<p class="workspace-empty">执行当前任务后，结果和证据会显示在这里。</p>';
 const kgJSON = x => '<pre>'+esc(JSON.stringify(x,null,2))+'</pre>';
 const kgDetail = (label,html) => '<details><summary>'+esc(label)+'</summary>'+html+'</details>';
 const kgTool = (tool,args={}) => api('/api/graph/tool',{tool,args});
@@ -24,8 +31,11 @@ const kgTime = ts => new Date(ts*1000).toISOString().replace('T',' ').replace('.
 const kgNumber = n => Number(n).toLocaleString('zh-CN',{maximumSignificantDigits:6});
 const kgPair = (label,value) => chip(label,esc(value));
 function graphButtons(){
-  document.querySelectorAll('.kg-action').forEach(b=>b.disabled=!kgVersion||kgBusy);
-  $('kg-build').disabled=kgBusy;
+  $('kg-find').disabled=!kgVersion||kgBusy||locating;
+  $('kg-find').textContent=locating?'定位中…':'定位节点';
+  $('kg-back').disabled=!graphTrail.length||!kgVersion||kgBusy||locating;
+  $('kg-controls').querySelectorAll('.kg-action').forEach(b=>b.disabled=!kgVersion||kgBusy||Boolean(runningMode));
+  $('kg-build').disabled=kgBusy||locating||Boolean(runningMode);
 }
 async function kgStatus(){
   let r;
@@ -34,25 +44,34 @@ async function kgStatus(){
   kgVersion=r.state==='ready'?r.graph_version:'';
   if(previous!==kgVersion){
     graphGeneration++;
-    kgResults=[];
-    $('kg-output').textContent=kgVersion?'可运行算法对照。':'图谱不可用。';
-    $('kg-network').textContent=kgVersion?'选择实体后点击「定位节点」。':'等待图谱校验。';
+    graphTrail.length=0;
+    graphVisit=null;
+    locating=false;
+    resultsByMode.clear();
+    $('kg-network').innerHTML=kgVersion?networkEmpty:'<p class="workspace-empty">等待图谱校验。</p>';
+    $('kg-find-status').textContent='';
+    renderMode();
   }
   graphButtons();
   if(!kgVersion){$('kg-status').innerHTML='<p class="error">'+esc(r.reason)+'</p>';return;}
   const c=r.coverage, e=r.entities, rel=r.relations, v=r.validation;
-  $('kg-status').innerHTML='<p class="kg-ready">校验通过 · '+esc(kgVersion)+'</p><div class="meta-row">'+
-    [kgPair('训练用户',fmt(e.users)+' / '+fmt(c.clean_users)),kgPair('训练电影',fmt(e.movies)+' / '+fmt(c.clean_movies)),
-     kgPair('类型',e.genres),kgPair('评分边',fmt(rel.rated)),kgPair('类型边',fmt(rel.has_genre)),kgPair('已关联画像',fmt(c.profiles))].join('')+
-    '</div><p class="fine">训练截止 '+esc(kgTime(r.T1))+' · 验证截止 '+esc(kgTime(r.T2))+'</p>'+
+  const expanded=$('kg-status').querySelector('details')?.open;
+  const metrics=[['训练用户',e.users],['训练电影',e.movies],['训练评分',rel.rated],['电影类型',e.genres]];
+  $('kg-status').innerHTML='<dl class="kg-stats">'+metrics.map(([key,value])=>'<div><dt>'+key+'</dt><dd>'+fmt(value)+'</dd></div>').join('')+
+    '</dl><div class="kg-status-line"><span class="kg-ready">校验通过</span><code>'+esc(kgVersion)+'</code><span>训练截止 '+esc(kgTime(r.T1).slice(0,10))+' UTC</span></div>'+
     kgDetail('版本、覆盖与校验证据',
-      '<p>清洗 '+esc(r.clean_version)+' · 分析 '+esc(r.analysis_version)+'</p><p>投影含 '+fmt(c.connected_movies)+' 部有连接的电影、'+fmt(r.projection.edges)+' 条无向边。验证期 '+fmt(c.validation_ratings)+' 条、测试期 '+fmt(c.test_ratings)+' 条评分仅用于离线评价。</p><p>重复训练评分 '+v.duplicate_training_events+' 条，悬空端点 '+v.dangling_endpoints+' 个。最近一条训练评分为 '+esc(kgTime(v.max_train_timestamp))+'。</p>'+kgJSON(r));
+      '<p>清洗 '+esc(r.clean_version)+' · 分析 '+esc(r.analysis_version)+'</p>'+
+      '<p>覆盖 '+fmt(e.users)+' / '+fmt(c.clean_users)+' 位用户、'+fmt(e.movies)+' / '+fmt(c.clean_movies)+' 部电影。已关联 '+fmt(c.profiles)+' 份画像和 '+fmt(rel.has_genre)+' 条类型边。</p>'+
+      '<p>投影含 '+fmt(c.connected_movies)+' 部有连接的电影、'+fmt(r.projection.edges)+' 条无向边。验证期 '+fmt(c.validation_ratings)+' 条、测试期 '+fmt(c.test_ratings)+' 条评分仅用于离线评价。验证截止 '+esc(kgTime(r.T2))+'。</p>'+
+      '<p>重复训练评分 '+v.duplicate_training_events+' 条，悬空端点 '+v.dangling_endpoints+' 个。最近一条训练评分为 '+esc(kgTime(v.max_train_timestamp))+'。</p>'+kgJSON(r));
+  if(expanded)$('kg-status').querySelector('details').open=true;
 }
 function kgSvg(nodes,edges,positions,w,h,small=false){
-  const colors=['#26765d','#a66c29','#496ea3','#8963a0','#397f88','#a44d54','#607b3d','#92694b'];
+  const colors=['#157468','#a26816','#405ab7','#8963a0','#397f88','#a44d54','#607b3d','#92694b'];
   const lines=edges.map((e,i)=>{
     const a=positions[e.start],b=positions[e.end];
-    return '<g class="kg-edge" tabindex="0" role="button" data-edge="'+i+'"><title>'+esc(e.relation)+'</title><line x1="'+a.x+'" y1="'+a.y+'" x2="'+b.x+'" y2="'+b.y+'"/><line class="hit" x1="'+a.x+'" y1="'+a.y+'" x2="'+b.x+'" y2="'+b.y+'"/></g>';
+    const relation=e.relation==='rated'?'评分 '+e.rating+' 分':e.relation==='has_genre'?'类型关系':e.relation;
+    return '<g class="kg-edge" tabindex="0" role="button" data-edge="'+i+'"><title>'+esc(relation)+'</title><line x1="'+a.x+'" y1="'+a.y+'" x2="'+b.x+'" y2="'+b.y+'"/><line class="hit" x1="'+a.x+'" y1="'+a.y+'" x2="'+b.x+'" y2="'+b.y+'"/></g>';
   });
   const points=nodes.map((n,i)=>{
     const p=positions[n.id],color=colors[n.color%colors.length],label=small?String(n.key):n.label.length>25?n.label.slice(0,24)+'…':n.label;
@@ -65,6 +84,8 @@ function kgClicks(el,nodes,edges,handle){
     const target=e.target.closest('[data-node],[data-edge]');
     if(!target)return;
     const isNode=target.dataset.node!==undefined;
+    el.querySelector('.is-selected')?.classList.remove('is-selected');
+    target.classList.add('is-selected');
     handle(isNode?nodes[Number(target.dataset.node)]:edges[Number(target.dataset.edge)],isNode);
   }
   el.onclick=activate;
@@ -72,44 +93,122 @@ function kgClicks(el,nodes,edges,handle){
 }
 function showNetwork(r){
   const el=$('kg-network');
-  if(r.state!=='completed'){el.textContent=r.reason;return;}
-  const positions={}, kinds=['user','movie','genre'];
+  const positions={}, kinds=Object.keys(entityNames);
   const rows=kinds.map(k=>r.nodes.filter(n=>n.kind===k));
-  const height=Math.max(190,34*Math.max(...rows.map(x=>x.length))+32);
+  const height=Math.max(170,25*Math.max(...rows.map(x=>x.length))+40);
+  const columns=[24,246,556];
   rows.forEach((row,col)=>row.forEach((n,i)=>{
-    n.color=[2,0,1][col];positions[n.id]={x:[20,240,575][col],y:(i+1)*height/(row.length+1)};
+    n.color=[2,0,1][col];
+    positions[n.id]={x:columns[col],y:(i+1)*height/(row.length+1)};
   }));
-  el.innerHTML='<p class="fine">'+r.nodes.length+' 个节点 · '+r.edges.length+' 条真实关系 · 点击节点或连线查看来源</p>'+
-    kgSvg(r.nodes,r.edges,positions,760,height)+'<div class="kg-inspect"></div>';
-  function select(item,isNode){
-    const detail=el.querySelector('.kg-inspect');
-    detail.innerHTML='<strong>'+esc(item.label|| (item.relation==='rated'?'用户评分电影':'电影所属类型'))+'</strong>'+
-      (item.rating!=null?'<p>评分 '+esc(item.rating)+' / 5 · '+esc(kgTime(item.timestamp))+'</p>':'')+
-      '<p class="fine">'+esc(item.source)+' · '+esc(item.graph_version)+' · 截止 '+esc(kgTime(item.T1))+'</p>'+
-      (isNode?'<button type="button" class="ghost">以此节点为中心展开</button>':'')+kgDetail('全部属性与来源',kgJSON(item));
-    if(isNode)detail.querySelector('button').onclick=()=>{$('kg-kind').value=item.kind;$('kg-key').value=item.key;locate();};
+  el.innerHTML='<div class="kg-legend"><div><span data-kind="user">用户</span><span data-kind="movie">电影</span><span data-kind="genre">类型</span></div>'+
+    '<span>'+r.nodes.length+' 个节点 / '+r.edges.length+' 条关系</span></div>'+
+    '<div class="kg-network-body"><div class="kg-canvas" tabindex="0" aria-label="图谱画布，可横向滚动">'+
+    kgSvg(r.nodes,r.edges,positions,680,height)+'</div><section class="kg-inspect" aria-label="所选图谱元素" aria-live="polite"></section></div>';
+  const chart=el.querySelector('svg');
+  const detail=el.querySelector('.kg-inspect');
+  const labels=new Map(r.nodes.map(n=>[n.id,n.label]));
+  const status=$('kg-find-status');
+  function setTarget(node){
+    fillGraphQuery({kind:node.kind,value:String(node.key),min_rating:Number($('kg-min').value)});
   }
-  kgClicks(el.querySelector('svg'),r.nodes,r.edges,select);
-  select(r.nodes.find(n=>n.id===r.center),true);
+  function select(item,isNode,fromActivation=true){
+    if(isNode&&fromActivation){
+      setTarget(item);
+      status.classList.remove('inline-error','inline-success');
+      status.textContent='已选中 · '+item.label+'。点击「定位节点」展开。';
+    }
+    const heading=isNode?item.label:item.relation==='rated'?'评分关系':'类型关系';
+    const context=isNode?entityNames[item.kind]:labels.get(item.start)+' → '+labels.get(item.end);
+    const facets=isNode&&item.genres?.length?'<p class="kg-context">'+esc(item.genres.join(' · '))+'</p>':'';
+    detail.innerHTML='<p class="kg-context">'+esc(context)+'</p><h3>'+esc(heading)+'</h3>'+facets+
+      (item.rating!=null?'<p class="kg-rating">'+esc(item.rating)+' <span>/ 5 分</span></p><p class="fine">'+esc(kgTime(item.timestamp))+'</p>':'')+
+      '<p class="kg-source">来源 <code>'+esc(item.source)+'</code></p>'+
+      (isNode&&item.id!==r.center?'<button type="button" class="ghost">以此节点为中心展开 →</button>':'')+
+      kgDetail('全部属性与来源',kgJSON(item));
+    const expand=detail.querySelector('button');
+    if(expand)expand.onclick=()=>{
+      setTarget(item);
+      $('kg-explore').requestSubmit();
+    };
+  }
+  kgClicks(chart,r.nodes,r.edges,select);
+  const center=r.nodes.findIndex(n=>n.id===r.center);
+  const node=r.nodes[center];
+  const marker=chart.querySelector('[data-node="'+center+'"]');
+  marker.classList.add('is-center','is-selected');
+  select(node,true,false);
+
+  status.classList.remove('inline-error');
+  status.classList.add('inline-success');
+  status.textContent='已定位 · '+node.label+(r.edges.length?'':'（当前筛选下没有关系）');
+  const canvas=el.querySelector('.kg-canvas');
+  const point=marker.querySelector('circle').getBoundingClientRect();
+  const bounds=canvas.getBoundingClientRect();
+  canvas.scrollLeft+=point.left+point.width/2-bounds.left-canvas.clientWidth/2;
+  canvas.scrollTop+=point.top+point.height/2-bounds.top-canvas.clientHeight/2;
 }
-async function locate(){
+const genreChoices=['Action','Adventure','Animation',"Children's",'Comedy','Crime','Documentary','Drama','Fantasy','Film-Noir','Horror','Musical','Mystery','Romance','Sci-Fi','Thriller','War','Western'];
+function setGraphKind(){
+  const kind=$('kg-kind').value, field=$('kg-key');
+  $('kg-key-label').textContent=kind==='genre'?'电影类型':entityNames[kind]+' ID';
+  $('kg-min-label').hidden=kind==='genre';
+  field.inputMode=kind==='genre'?'text':'numeric';
+  field.placeholder={user:'例如 344',movie:'例如 2571',genre:'例如 Sci-Fi'}[kind];
+  if(kind==='genre')field.setAttribute('list','kg-genres');
+  else field.removeAttribute('list');
+}
+function fillGraphQuery(query){
+  $('kg-kind').value=query.kind;
+  $('kg-key').value=query.value;
+  $('kg-key').removeAttribute('aria-invalid');
+  $('kg-min').value=String(query.min_rating);
+  setGraphKind();
+}
+async function locate(query,back=false){
+  if(!kgVersion||locating||kgBusy)return;
   const generation=++graphGeneration;
+  const status=$('kg-find-status');
+  status.classList.remove('inline-error','inline-success');
+  status.textContent='正在读取邻居…';
+  locating=true;
+  graphButtons();
   try{
-    const r=await kgTool('explore_graph',{kind:$('kg-kind').value,value:$('kg-key').value,min_rating:Number($('kg-min').value)});
-    if(generation===graphGeneration)showNetwork(r);
-  }catch(e){$('kg-network').textContent=e.message;}
+    const r=await kgTool('explore_graph',query);
+    if(generation!==graphGeneration)return;
+    if(r.state!=='completed')throw Error(r.reason);
+    if(back)graphTrail.pop();
+    else if(graphVisit&&JSON.stringify(graphVisit)!==JSON.stringify(query)){
+      graphTrail.push(graphVisit);
+      if(graphTrail.length>30)graphTrail.shift();
+    }
+    graphVisit=query;
+    showNetwork(r);
+  }catch(e){
+    if(generation===graphGeneration){
+      status.textContent='定位失败 · '+e.message+(graphVisit?'。下方保留上次成功结果。':'');
+      status.classList.add('inline-error');
+    }
+  }finally{
+    if(generation===graphGeneration){locating=false;graphButtons();}
+  }
 }
 const controlSpec=[
-  ['rec','推荐','<label>用户 ID<input name="user_id" required type="number" min="1" value="344"></label><label>排除类型<input name="exclude_genres" value="Horror" placeholder="Horror,War"></label><label>返回数量<input name="limit" type="number" min="1" max="50" value="10" required></label>'],
-  ['comm','社区','<label>社区数<input name="n_clusters" type="number" min="2" max="24" value="8" required></label><label>定位电影<input name="movie_id" type="number" min="1" placeholder="可选"></label>'],
-  ['link','链接','<label>返回数量<input name="limit" type="number" min="1" max="50" value="10" required></label><label>起点类型<input name="genre" placeholder="全网 / 如 Sci-Fi"></label>']
+  ['rec','运行推荐','<label>用户 ID<input name="user_id" required type="number" min="1" value="344"></label><label>排除类型<input name="exclude_genres" list="kg-genres" value="Horror" placeholder="例如 Horror,War"></label><label>返回数量<input name="limit" type="number" min="1" max="50" value="10" required></label>'],
+  ['comm','运行社区分析','<label>社区数<input name="n_clusters" type="number" min="2" max="24" value="8" required></label><label>定位电影<input name="movie_id" type="number" min="1" placeholder="可选"></label>'],
+  ['link','运行链接排名','<label>返回数量<input name="limit" type="number" min="1" max="50" value="10" required></label><label>起点类型<input name="genre" list="kg-genres" placeholder="全网 / 如 Sci-Fi"></label>']
 ];
-$('kg-controls').innerHTML=controlSpec.map(([key,title,inputs])=>'<form class="probe" data-family="'+key+'"><label>'+title+'算法<select name="algorithm"><option value="">两种对照</option>'+kgFamilies[key].map(a=>'<option value="'+a+'">'+kgNames[a]+'</option>').join('')+'</select></label>'+inputs+'<button class="kg-action" disabled>运行'+title+'</button></form>').join('');
+$('kg-modes').innerHTML=Object.entries(modeNames).map(([key,name])=>'<button type="button" data-mode="'+key+'" aria-pressed="'+(key===activeMode)+'">'+name+'</button>').join('');
+$('kg-controls').innerHTML='<datalist id="kg-genres">'+genreChoices.map(g=>'<option value="'+esc(g)+'"></option>').join('')+'</datalist>'+
+  controlSpec.map(([key,runLabel,inputs])=>'<form class="probe" data-family="'+key+'" '+(key===activeMode?'':'hidden')+'>'+
+    '<label>算法<select name="algorithm"><option value="">两种算法对照</option>'+kgFamilies[key].map(a=>'<option value="'+a+'">'+kgNames[a]+'</option>').join('')+'</select></label>'+
+    inputs+'<button class="kg-action" disabled>'+runLabel+'</button></form>').join('');
 function pairs(obj){
   return Object.entries(obj).filter(([,v])=>v!=null).map(([k,v])=>kgPair(kgLabels[k]||k,Array.isArray(v)?v.join(', ')||'无':typeof v==='number'?kgNumber(v):v===true?'是':v)).join('');
 }
 function ranking(r){
-  return '<ol class="kg-ranking">'+r.rows.map(m=>{
+  if(!r.rows.length)return '<p class="workspace-empty">当前条件下暂无结果。</p>';
+  return '<ol class="kg-ranking">'+r.rows.map((m,index)=>{
     const e=m.evidence;
     let path='';
     if(e){
@@ -118,7 +217,7 @@ function ranking(r){
         '两部电影有 '+e.common_likes+' 位共同喜欢者。用户 '+e.witness_user+' 分别给出 '+e.witness_ratings.join('、')+' 分，余弦相似度 '+kgNumber(e.cosine)+'。';
       path=kgDetail('核验推荐依据','<p>'+path+'</p><p class="fine">'+esc(e.sources.join(' · '))+'</p>');
     }
-    return '<li><strong>'+esc(m.title)+'</strong><div class="fine">MovieID '+m.movie_id+' · 得分 '+kgNumber(m.score)+'</div>'+path+'</li>';
+    return '<li><span class="kg-rank" aria-label="排名 '+(index+1)+'">'+(index+1)+'</span><div class="kg-ranked-film"><strong>'+esc(m.title)+'</strong><p class="fine">MovieID '+m.movie_id+'</p>'+path+'</div><span class="kg-score">'+kgNumber(m.score)+'</span></li>';
   }).join('')+'</ol>';
 }
 function communityChart(r){
@@ -144,7 +243,6 @@ function resultBlock(r,i){
     '<button class="ghost kg-download" data-result="'+i+'">下载完整结果 JSON</button>';
 }
 function showResults(results){
-  kgResults=results;
   const versions=new Set(results.filter(x=>x.graph_version).map(x=>x.graph_version));
   if(versions.size>1||(versions.size===1&&!versions.has(kgVersion))){
     $('kg-output').textContent='图谱版本已变化，请在当前版本重新运行。';return;
@@ -157,7 +255,7 @@ function showResults(results){
     info='两种划分的加权模块度分别为 '+results.map(x=>kgNumber(x.metrics.modularity)).join(' 和 ')+'。社区编号只在各自算法内有效。';
   }
   const el=$('kg-output');
-  el.innerHTML='<p>'+esc(info)+'</p><div class="kg-grid">'+results.map((r,i)=>'<article class="algo-block">'+resultBlock(r,i)+'</article>').join('')+'</div>';
+  el.innerHTML=(info?'<p class="kg-comparison">'+esc(info)+'</p>':'')+'<div class="kg-grid">'+results.map((r,i)=>'<article class="algo-block">'+resultBlock(r,i)+'</article>').join('')+'</div>';
   el.querySelectorAll('.kg-download').forEach(b=>b.onclick=()=>{const r=results[b.dataset.result];downloadJSON(r,r.algorithm+'_'+r.result_id+'.json');});
   el.querySelectorAll('article').forEach((block,i)=>{
     const sub=results[i].subgraph;
@@ -165,39 +263,122 @@ function showResults(results){
     kgClicks(block.querySelector('svg'),sub.nodes,sub.edges,(v,node)=>{block.querySelector('.kg-chart-info').textContent=node?'MovieID '+v.movie_id+' · '+v.title+' · 社区 '+v.community:'电影 '+v[0]+' ↔ '+v[1]+' · 共喜欢余弦 '+v[2];});
   });
 }
+function renderMode(){
+  const status=$('kg-run-status');
+  status.textContent=runningMode===activeMode?'正在运行'+modeNames[activeMode]+'…':'';
+  status.classList.remove('inline-error');
+  const output=$('kg-output');
+  output.setAttribute('aria-busy',String(runningMode===activeMode));
+  if(!kgVersion){output.innerHTML='<p class="workspace-empty">图谱校验通过后可运行算法。</p>';return}
+  const results=resultsByMode.get(activeMode);
+  if(results)showResults(results);
+  else output.innerHTML=runningMode===activeMode?'':resultsEmpty;
+}
+function activateMode(mode){
+  activeMode=mode;
+  $('kg-modes').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
+  $('kg-controls').querySelectorAll('form').forEach(form=>form.hidden=form.dataset.family!==mode);
+  renderMode();
+}
+$('kg-modes').addEventListener('click',e=>{
+  const button=e.target.closest('[data-mode]');
+  if(button&&button.dataset.mode!==activeMode)activateMode(button.dataset.mode);
+});
 async function graphChatResults(entries){
   switchView('graph');await kgStatus();
-  const algorithms=[];
+  const grouped=new Map();
   for(const {tool,result} of entries){
-    if(tool==='explore_graph' && kgVersion)showNetwork(result);
-    if(kgNames[tool])algorithms.push(result);
+    if(tool==='explore_graph'&&result.state==='completed'&&result.graph_version===kgVersion){
+      const node=result.nodes.find(n=>n.id===result.center);
+      const query={kind:node.kind,value:String(node.key),min_rating:result.min_rating};
+      if(graphVisit&&JSON.stringify(graphVisit)!==JSON.stringify(query))graphTrail.push(graphVisit);
+      graphVisit=query;
+      fillGraphQuery(query);
+      showNetwork(result);
+      graphButtons();
+    }
+    const mode=Object.keys(kgFamilies).find(key=>kgFamilies[key].includes(tool));
+    if(mode){
+      if(!grouped.has(mode))grouped.set(mode,[]);
+      grouped.get(mode).push(result);
+    }
   }
-  if(algorithms.length)showResults(algorithms);
+  for(const [mode,results] of grouped)resultsByMode.set(mode,results);
+  if(grouped.size){
+    activateMode(grouped.keys().next().value);
+    $('agent-results').hidden=false;
+  }
 }
-document.querySelectorAll('[data-family]').forEach(form=>form.onsubmit=async e=>{
+$('kg-controls').querySelectorAll('form').forEach(form=>form.onsubmit=async e=>{
   e.preventDefault();
-  if(!kgVersion||kgBusy)return;
-  kgBusy=true;graphButtons();
+  if(!kgVersion||kgBusy||runningMode)return;
+  const mode=form.dataset.family;
+  runningMode=mode;
+  graphButtons();
   const fields=new FormData(form),selected=fields.get('algorithm');
-  const algos=selected?[selected]:kgFamilies[form.dataset.family];
+  const algos=selected?[selected]:kgFamilies[mode];
   const args={};
   for(const [key,val] of fields){
     if(key==='algorithm'||!val.trim())continue;
     args[key]=key==='exclude_genres'?val.split(/[,，]/).map(x=>x.trim()).filter(Boolean):key==='genre'?val.trim():Number(val);
   }
-  $('kg-output').textContent='运行中 · '+algos.map(a=>kgNames[a]).join(' / ');
+  const status=$('kg-run-status');
+  renderMode();
+  let message='',failed=false;
   try{
     const results=[];
     for(const a of algos)results.push(await kgTool(a,args));
-    await kgStatus();showResults(results);
-  }catch(error){$('kg-output').textContent=error.message;}finally{kgBusy=false;graphButtons();}
+    await kgStatus();
+    resultsByMode.set(mode,results);
+    message=results.every(r=>r.state==='unavailable')?'当前条件下未能生成结果。':'查询结束，结果已更新。';
+  }catch(error){message=error.message;failed=true;}
+  finally{
+    runningMode=null;
+    graphButtons();
+    if(activeMode===mode){
+      renderMode();
+      status.textContent=message;
+      status.classList.toggle('inline-error',failed);
+    }
+  }
 });
-$('kg-explore').onsubmit=e=>{e.preventDefault();if(kgVersion)locate();};
+$('kg-kind').onchange=()=>{
+  $('kg-key').value='';
+  $('kg-key').removeAttribute('aria-invalid');
+  setGraphKind();
+  $('kg-key').focus();
+};
+$('kg-key').oninput=()=>$('kg-key').removeAttribute('aria-invalid');
+$('kg-explore').onsubmit=e=>{
+  e.preventDefault();
+  const kind=$('kg-kind').value,value=$('kg-key').value.trim();
+  if(!value||(kind!=='genre'&&(!/^[0-9]+$/.test(value)||!Number.isSafeInteger(Number(value))||Number(value)<1))){
+    const status=$('kg-find-status');
+    status.textContent=kind==='genre'?'请输入英文电影类型，例如 Sci-Fi。':'请输入正整数 ID，例如 '+(kind==='user'?'344。':'2571。');
+    status.classList.remove('inline-success');
+    status.classList.add('inline-error');
+    $('kg-key').setAttribute('aria-invalid','true');
+    $('kg-key').focus();
+    return;
+  }
+  $('kg-key').removeAttribute('aria-invalid');
+  locate({kind,value,min_rating:kind==='genre'?1:Number($('kg-min').value)});
+};
+$('kg-back').onclick=()=>{
+  const previous=graphTrail.at(-1);
+  if(previous){fillGraphQuery(previous);locate(previous,true);}
+};
 $('kg-build').onclick=async()=>{
   kgBusy=true;graphButtons();$('kg-status').textContent='正在校验来源、构建图谱并登记评价…';
   try{const r=await kgTool('build_graph');await kgStatus();if(r.state!=='ready')$('kg-status').textContent=r.reason;}
   catch(e){$('kg-status').textContent=e.message;}finally{kgBusy=false;graphButtons();}
+  if(kgVersion&&!graphVisit)$('kg-explore').requestSubmit();
 };
-$('tab-graph').onclick=()=>{switchView('graph');kgStatus();};
+$('tab-graph').onclick=async()=>{
+  switchView('graph');
+  await kgStatus();
+  if(kgVersion&&!graphVisit&&!locating)$('kg-explore').requestSubmit();
+};
 switchView('graph');
-kgStatus().then(()=>{if(kgVersion)locate();});
+setGraphKind();
+kgStatus().then(()=>{if(kgVersion)$('kg-explore').requestSubmit();});

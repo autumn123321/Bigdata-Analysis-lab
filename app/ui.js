@@ -14,7 +14,14 @@ async function api(url,body,signal){
   const data=await r.json();if(!r.ok)throw Error(data.error||data.reason||r.status);return data
 }
 function updatePauseBtn(){$('pause').hidden=!(busy||taskActive)}
-function setBusy(on){busy=!!on;$('send').disabled=busy;if(!busy) chatAbort=null;updatePauseBtn()}
+function setBusy(on){
+  busy=!!on;
+  $('send').disabled=busy;
+  $('reset').disabled=busy;
+  $('send-label').textContent=busy?'等待 Agent…':'发送';
+  if(!busy) chatAbort=null;
+  updatePauseBtn();
+}
 function inline(s){
   return esc(s).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>')
     .replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g,'$1<em>$2</em>')
@@ -101,10 +108,22 @@ function profileHTML(p){
   </details>`;
 }
 function switchView(name){
+  const titles={
+    graph:['迭代三','电影知识图谱','从训练期评分探索电影关系、推荐、社区与链接排名。'],
+    clean:['迭代一','数据清洗','查看清洗任务、质量评估与结果文件。'],
+    analysis:['迭代二','用户行为分析','查看高分预测、用户群体和降维结果。']
+  };
+  const [iteration,title,description]=titles[name];
+  $('workspace-label').textContent='MovieLens 1M / '+iteration;
+  $('workspace-title').textContent=title;
+  $('workspace-desc').textContent=description;
   document.querySelectorAll('[data-view]').forEach(s=>{s.hidden=s.dataset.view!==name});
-  $('tab-clean').classList.toggle('active',name==='clean');
-  $('tab-analysis').classList.toggle('active',name==='analysis');
-  $('tab-graph').classList.toggle('active',name==='graph');
+  for(const view of Object.keys(titles)){
+    const tab=$('tab-'+view);
+    tab.classList.toggle('active',name===view);
+    if(name===view)tab.setAttribute('aria-current','page');
+    else tab.removeAttribute('aria-current');
+  }
 }
 function downloadJSON(obj,name){
   if(!obj){bubble('暂无可下载结果，请先执行对应查询。');return}
@@ -313,13 +332,65 @@ async function send(text,automatic=false){
       }
       if(r.graph_results?.length) await graphChatResults(r.graph_results);
     }
-  }catch(e){if(e.name!=='AbortError') bubble(e.message,'error')}
+  }catch(e){
+    if(e.name!=='AbortError'){
+      if(!automatic&&!$('prompt').value) $('prompt').value=text;
+      bubble(e.message,'error');
+    }
+  }
   finally{setBusy(false);await refresh()}
 }
-$('chat-form').addEventListener('submit',e=>{e.preventDefault();const text=$('prompt').value.trim();if(text){$('prompt').value='';send(text)}});
+$('chat-form').addEventListener('submit',e=>{
+  e.preventDefault();
+  const text=$('prompt').value.trim();
+  if(!busy&&text){$('prompt').value='';send(text)}
+});
+$('prompt').addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)&&!e.isComposing){
+    e.preventDefault();
+    if(!busy)$('chat-form').requestSubmit();
+  }
+});
+const agentNarrow=matchMedia('(max-width: 1080px)');
+function closeAgent(restoreFocus=true){
+  $('agent-panel').removeAttribute('data-open');
+  if(agentNarrow.matches){
+    $('agent-toggle').setAttribute('aria-expanded','false');
+    if(restoreFocus)$('agent-toggle').focus();
+  }else{
+    $('agent-toggle').removeAttribute('aria-expanded');
+  }
+}
+$('agent-toggle').onclick=()=>{
+  if(agentNarrow.matches){
+    if($('agent-panel').hasAttribute('data-open')){closeAgent();return}
+    $('agent-panel').setAttribute('data-open','');
+    $('agent-toggle').setAttribute('aria-expanded','true');
+  }
+  $('prompt').focus();
+};
+$('agent-close').onclick=()=>closeAgent();
+$('agent-panel').addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&agentNarrow.matches)closeAgent();
+});
+agentNarrow.addEventListener('change',()=>closeAgent(false));
+closeAgent(false);
+$('agent-results').onclick=()=>{
+  closeAgent(false);
+  switchView('graph');
+  $('kg-output').focus({preventScroll:true});
+  $('graph-lab').scrollIntoView({block:'start'});
+};
 $('pause').onclick=()=>pause();
 document.querySelectorAll('[data-prompt]').forEach(b=>b.onclick=()=>{$('prompt').value=b.dataset.prompt;$('prompt').focus()});
-$('reset').onclick=()=>{session='';localStorage.removeItem('ml1m-session');$('chat').innerHTML='';bubble('已开始新对话。')};
+$('reset').onclick=()=>{
+  session='';
+  localStorage.removeItem('ml1m-session');
+  $('chat').innerHTML='';
+  $('agent-results').hidden=true;
+  bubble('已开始新对话。');
+  $('prompt').focus();
+};
 $('task-select').onchange=e=>{current=e.target.value;clearResult();refresh()};
 $('clf-run').onclick=()=>runClassify();
 $('clu-run').onclick=()=>runCluster();
@@ -329,6 +400,9 @@ $('clu-dl').onclick=()=>downloadJSON(lastClu,'cluster_result.json');
 $('red-dl').onclick=()=>downloadJSON(lastRed,'reduce_result.json');
 $('tab-clean').onclick=()=>switchView('clean');
 $('tab-analysis').onclick=()=>switchView('analysis');
+document.querySelector('.site-header .tabs').addEventListener('click',e=>{
+  if(e.target.closest('.tab'))window.scrollTo(0,0);
+});
 $('train-btn').onclick=async()=>{
   switchView('analysis');
   $('analysis-state').textContent='训练已提交…';
@@ -336,5 +410,18 @@ $('train-btn').onclick=async()=>{
   catch(e){bubble(e.message,'error')}
   setTimeout(refreshAnalysis,2000);setTimeout(refreshAnalysis,8000);
 };
-async function health(){try{const h=await api('/api/health');$('health').textContent='服务在线';$('model-note').textContent=h.model_configured?'模型已配置：'+h.model+'（实际连接以请求结果为准）':'模型尚未配置：请在 .env 填写服务地址、模型名和密钥。';$('model-note').className='notice'+(h.model_configured?' ready':'')}catch(e){$('health').textContent='服务离线'}}
+async function health(){
+  try{
+    const h=await api('/api/health');
+    $('health').textContent='服务在线';
+    $('health').dataset.state='online';
+    $('model-note').textContent=h.model_configured?h.model+' · 已配置':'请在 .env 配置模型服务。';
+    $('model-note').className='notice'+(h.model_configured?' ready':'');
+  }catch(e){
+    $('health').textContent='服务离线';
+    $('health').dataset.state='offline';
+    $('model-note').textContent='暂时无法连接本地服务。';
+    $('model-note').className='notice';
+  }
+}
 health();refresh();setInterval(refresh,4000);setInterval(health,30000);
